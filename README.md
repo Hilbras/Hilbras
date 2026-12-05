@@ -158,6 +158,14 @@ pnpm exec wrangler pages deploy dist --project-name hilbras-site
 Or connect the repository and use `dist` as the build output. `public/_headers` is copied into
 `dist/` and is applied by Cloudflare automatically.
 
+For the included manual workflow, add these repository secrets and run **Actions → deploy**:
+
+- `CLOUDFLARE_API_TOKEN` — a token with Cloudflare Pages edit permission.
+- `CLOUDFLARE_ACCOUNT_ID` — the account that owns the Pages project.
+
+The workflow checks, tests, builds and link-checks before deploying, and only runs when triggered
+manually.
+
 ## Verification
 
 `pnpm test:e2e` asserts:
