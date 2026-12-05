@@ -1,0 +1,33 @@
+---
+import { markShapes } from "../../data/marks";
+
+interface Props {
+  id: string;
+  class?: string;
+}
+
+const { id, class: className = "h-4 w-4" } = Astro.props;
+const shapes = markShapes(id);
+---
+
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={1.4}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  aria-hidden="true"
+  focusable="false"
+>
+  {shapes.map((shape) =>
+    shape.shape === "path" ? (
+      <path d={shape.d} />
+    ) : shape.shape === "circle" ? (
+      <circle cx={shape.cx} cy={shape.cy} r={shape.r} />
+    ) : (
+      <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} rx={shape.rx} />
+    ),
+  )}
+</svg>

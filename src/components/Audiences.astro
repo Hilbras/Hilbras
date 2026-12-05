@@ -1,0 +1,65 @@
+---
+import { audiences, counts, sentence } from "../data/site";
+import Icon from "./ui/Icon.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+
+const audienceIcons: Record<string, string> = {
+  developers: "code",
+  businesses: "users",
+  "self-hosters": "lock",
+};
+---
+
+<Section id="built-for">
+  <SectionHeader id="built-for-heading" eyebrow="Built for" align="center">
+    <Fragment slot="title">
+      {sentence(counts.audiences)} audiences, three different entry points.
+    </Fragment>
+    <Fragment slot="lede">
+      The same technology, approached from a different direction. Read the one closest to your job;
+      the rest is still there when you need it.
+    </Fragment>
+  </SectionHeader>
+
+  <ul class="stagger mt-10 grid gap-4 md:grid-cols-3">
+    {audiences.map((audience) => (
+      <Reveal
+        as="li"
+        variant="card"
+        class="card group relative flex list-none flex-col overflow-hidden p-6"
+      >
+        <div class="mb-7 flex items-center justify-between gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-gold/25 bg-gold-soft text-gold-text">
+            <Icon name={audienceIcons[audience.id] ?? "sparkles"} class="h-5 w-5" />
+          </span>
+          <span class="mono-label transition-colors group-hover:text-gold-text">Audience</span>
+        </div>
+
+        <h3 class="text-lg font-semibold tracking-card">{audience.title}</h3>
+        <p class="mt-1.5 text-13 font-medium text-gold-text">{audience.lede}</p>
+        <p class="muted mt-3 mb-5 text-sm leading-relaxed">{audience.body}</p>
+
+        <ul class="mt-auto space-y-2 border-t border-line pt-4">
+          {audience.points.map((point) => (
+            <li class="flex items-start gap-2 text-13 leading-snug">
+              <Icon name="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
+              <span class="muted">{point}</span>
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href={audience.cta.href}
+          class="mt-5 inline-flex items-center gap-1.5 text-13 font-semibold text-gold-text transition-opacity hover:opacity-75"
+        >
+          {audience.cta.label}
+          <Icon name="arrow-right" class="h-3.5 w-3.5" />
+        </a>
+
+        <div class="card-glow" aria-hidden="true"></div>
+      </Reveal>
+    ))}
+  </ul>
+</Section>

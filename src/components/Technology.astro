@@ -1,0 +1,69 @@
+---
+import { areas, productsInArea, type AreaId } from "../data/areas";
+import { counts, sentence, technologyNote } from "../data/site";
+import Icon from "./ui/Icon.astro";
+import Mark from "./ui/Mark.astro";
+import ProductLink from "./ui/ProductLink.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+
+const areaIcons: Record<AreaId, string> = {
+  ai: "brain",
+  "developer-infrastructure": "code",
+  platforms: "globe",
+};
+---
+
+<Section id="technology">
+  <SectionHeader id="technology-heading" eyebrow="Technology areas" align="center">
+    <Fragment slot="title">Different jobs, one connected body of work.</Fragment>
+    <Fragment slot="lede">
+      {sentence(counts.areas)} areas, described in terms of the work rather than the product name.
+      The boundaries are deliberately loose.
+    </Fragment>
+  </SectionHeader>
+
+  <div class="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {areas.map((area) => {
+      const owned = productsInArea(area.id);
+      return (
+        <Reveal variant="card" class="card group relative flex flex-col overflow-hidden p-6">
+          <div class="mb-7 flex items-center justify-between gap-3">
+            <span class="grid h-10 w-10 place-items-center rounded-xl border border-gold/25 bg-gold-soft text-gold-text">
+              <Icon name={areaIcons[area.id]} class="h-5 w-5" />
+            </span>
+            <span class="mono-label transition-colors group-hover:text-gold-text">
+              {String(owned.length).padStart(2, "0")} {owned.length === 1 ? "product" : "products"}
+            </span>
+          </div>
+
+          <div class="mb-1.5 flex items-center gap-1.5">
+            <Mark id={area.mark} class="h-3.5 w-3.5 shrink-0 text-gold" />
+            <h3 class="text-lg font-semibold tracking-card">{area.name}</h3>
+          </div>
+          <p class="muted mb-3 text-13 leading-relaxed">{area.summary}</p>
+          <p class="muted mb-5 text-13 leading-relaxed">{area.detail}</p>
+
+          <ul class="mt-auto flex flex-wrap gap-1.5 border-t border-line pt-4">
+            {owned.map((product) => (
+              <li>
+                <ProductLink
+                  product={product}
+                  class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2/60 px-2 py-1 text-11 text-muted transition-colors hover:border-gold/50 hover:bg-gold-soft hover:text-gold-text"
+                >
+                  <Mark id={product.mark} class="h-3 w-3 shrink-0 text-gold" />
+                  {product.name}
+                </ProductLink>
+              </li>
+            ))}
+          </ul>
+
+          <div class="card-glow" aria-hidden="true"></div>
+        </Reveal>
+      );
+    })}
+  </div>
+
+  <Reveal class="muted mt-8 text-center text-sm">{technologyNote}</Reveal>
+</Section>

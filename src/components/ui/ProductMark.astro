@@ -1,0 +1,29 @@
+---
+import Mark from "./Mark.astro";
+import type { Product } from "../../data/areas";
+
+interface Props {
+  product: Product;
+  class?: string;
+  glyphClass?: string;
+  sizeClass?: string;
+}
+
+const {
+  product,
+  class: className = "",
+  glyphClass = "h-5 w-5",
+  sizeClass = "h-11 w-11 rounded-xl",
+} = Astro.props;
+---
+
+<span
+  class:list={[
+    "grid shrink-0 place-items-center border border-gold/25 bg-gold-soft text-gold-text",
+    sizeClass,
+    className,
+  ]}
+>
+  <Mark id={product.mark} class={glyphClass} />
+  <span class="sr-only">{product.name}</span>
+</span>

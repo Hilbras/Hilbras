@@ -1,0 +1,23 @@
+---
+import { products } from "../data/areas";
+import { productsLede } from "../data/site";
+import ProductGrid from "./ProductGrid.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+---
+
+<Section id="products">
+  <SectionHeader id="products-heading" eyebrow="The products" align="center">
+    <Fragment slot="title">What exists today, and what is still being built.</Fragment>
+    <Fragment slot="lede">{productsLede}</Fragment>
+  </SectionHeader>
+
+  <div class="mt-10">
+    <ProductGrid items={products} columns={3} />
+  </div>
+
+  <Reveal class="muted mt-8 text-center text-sm">
+    Status is shown for every product, including the ones still settling.
+  </Reveal>
+</Section>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Ecosystem from "../components/Ecosystem.astro";
+import Products from "../components/Products.astro";
+import ConnectionMap from "../components/ConnectionMap.astro";
+import Technology from "../components/Technology.astro";
+import Audiences from "../components/Audiences.astro";
+import Philosophy from "../components/Philosophy.astro";
+import Vision from "../components/Vision.astro";
+import FinalCta from "../components/FinalCta.astro";
+import { buildHomeJsonLd } from "../lib/structured-data";
+import { site } from "../data/site";
+---
+
+<BaseLayout
+  description={site.searchDescription}
+  path="/"
+  image="/og.png"
+  jsonLd={buildHomeJsonLd()}
+>
+  <Hero />
+  <About />
+  <Ecosystem />
+  <Products />
+  <ConnectionMap />
+  <Technology />
+  <Audiences />
+  <Philosophy />
+  <Vision />
+  <FinalCta />
+</BaseLayout>

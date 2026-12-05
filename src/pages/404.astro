@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/ui/Section.astro";
+import Icon from "../components/ui/Icon.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for is not part of the Hilbras site."
+  path="/404/"
+  noindex
+  jsonLd={null}
+>
+  <Section id="not-found">
+    <div class="mx-auto max-w-xl py-10 text-center sm:py-16">
+      <p class="mono-label text-gold-text">404</p>
+      <h1 id="not-found-heading" class="section-title mt-5">
+        This page is not part of the ecosystem.
+      </h1>
+      <p class="muted mt-4 text-sm leading-relaxed">
+        The link may be old, or the product may not have a public page yet. Start from the
+        catalogue, or head back to the overview.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="/products/" class="btn-gold">
+          Browse products
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a href="/" class="btn-ghost">
+          <Icon name="arrow-left" class="h-4 w-4" />
+          Home
+        </a>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

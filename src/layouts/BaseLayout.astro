@@ -1,0 +1,111 @@
+---
+import "../styles/globals.css";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../data/site";
+import { buildHomeJsonLd } from "../lib/structured-data";
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article" | "product";
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const {
+  title,
+  description = site.searchDescription,
+  path = "/",
+  image = "/og.png",
+  imageAlt = site.imageAlt,
+  type = "website",
+  noindex = false,
+  jsonLd = buildHomeJsonLd(),
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${site.name}` : site.searchTitle;
+const canonical = new URL(path, site.domain).href;
+const ogImage = new URL(image, site.domain).href;
+const graph = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
+const speculationRules = JSON.stringify({
+  prerender: [{ where: { href_matches: "/products/*" }, eagerness: "moderate" }],
+  prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
+});
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta name="author" content={site.organisation.legalName} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0b09" />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.socialHandle} />
+    <meta name="twitter:creator" content={site.socialHandle} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link
+      rel="preload"
+      href="/fonts/geist-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/geist-mono-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <script is:inline src="/scripts/theme-init.js"></script>
+    <script type="speculationrules" is:inline set:html={speculationRules}></script>
+    {graph && <script type="application/ld+json" is:inline set:html={graph}></script>}
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link btn-gold">
+      Skip to content
+    </a>
+    <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+    <Navbar />
+    <main id="main" class="min-h-[60vh]">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/ui";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+---
+import type { Product } from "../data/areas";
+import ProductCard from "./ProductCard.astro";
+
+interface Props {
+  items: readonly Product[];
+  columns?: 2 | 3 | 4;
+}
+
+const { items, columns = 3 } = Astro.props;
+
+const widths: Record<2 | 3 | 4, string> = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+};
+---
+
+<div class:list={["stagger grid gap-4", widths[columns]]}>
+  {items.map((product) => (
+    <ProductCard product={product} />
+  ))}
+</div>

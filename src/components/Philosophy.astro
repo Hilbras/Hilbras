@@ -1,0 +1,36 @@
+---
+import { counts, principles, sentence } from "../data/site";
+import Icon from "./ui/Icon.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+---
+
+<Section id="philosophy" band>
+  <SectionHeader id="philosophy-heading" eyebrow="How we build">
+    <Fragment slot="title">The rules we do not break.</Fragment>
+    <Fragment slot="lede">
+      {sentence(counts.principles)} commitments that hold across every Hilbras project, from a
+      command-line tool to a hosted gateway. They are constraints, not marketing.
+    </Fragment>
+  </SectionHeader>
+
+  <ol class="stagger mt-10 grid gap-4 md:grid-cols-2">
+    {principles.map((principle) => (
+      <Reveal as="li" class="panel flex list-none gap-4 p-5 sm:p-6">
+        <span class="mono-label shrink-0 pt-1 text-gold-text">{principle.number}</span>
+        <div class="min-w-0">
+          <h3 class="text-base font-semibold tracking-card">{principle.title}</h3>
+          <p class="muted mt-2 text-sm leading-relaxed">{principle.body}</p>
+        </div>
+      </Reveal>
+    ))}
+  </ol>
+
+  <Reveal class="mt-8 flex justify-center">
+    <a href="/products/" class="btn-quiet text-gold-text">
+      See every product
+      <Icon name="arrow-right" class="h-4 w-4" />
+    </a>
+  </Reveal>
+</Section>

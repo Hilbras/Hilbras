@@ -1,0 +1,55 @@
+---
+import { areas, productsInArea } from "../data/areas";
+import { counts, ecosystemNote, sentence } from "../data/site";
+import Mark from "./ui/Mark.astro";
+import ProductLink from "./ui/ProductLink.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+---
+
+<Section id="ecosystem" band>
+  <SectionHeader id="ecosystem-heading" eyebrow="The Hilbras ecosystem" align="center">
+    <Fragment slot="title">{sentence(counts.areas)} areas. One company.</Fragment>
+    <Fragment slot="lede">
+      The ecosystem is organised by what the technology does, not by when it shipped. A product can
+      sit in more than one area — that is usually the interesting part.
+    </Fragment>
+  </SectionHeader>
+
+  <div class="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {areas.map((area) => {
+      const owned = productsInArea(area.id);
+      return (
+        <Reveal variant="card" class="card group relative flex flex-col overflow-hidden p-6">
+          <div class="mb-7 flex items-center justify-between gap-3">
+            <h3 class="text-lg font-semibold tracking-card">{area.name}</h3>
+            <span class="mono-label shrink-0 transition-colors group-hover:text-gold-text">
+              {owned.length} {owned.length === 1 ? "product" : "products"}
+            </span>
+          </div>
+
+          <p class="muted mb-6 text-sm leading-relaxed">{area.detail}</p>
+
+          <ul class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+            {owned.map((product) => (
+              <li>
+                <ProductLink
+                  product={product}
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2/60 px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-gold/50 hover:bg-gold-soft hover:text-gold-text"
+                >
+                  <Mark id={product.mark} class="h-3.5 w-3.5 shrink-0 text-gold" />
+                  {product.name}
+                </ProductLink>
+              </li>
+            ))}
+          </ul>
+
+          <div class="card-glow" aria-hidden="true"></div>
+        </Reveal>
+      );
+    })}
+  </div>
+
+  <Reveal class="muted mt-8 text-center text-sm">{ecosystemNote}</Reveal>
+</Section>

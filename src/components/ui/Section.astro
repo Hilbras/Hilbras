@@ -1,0 +1,20 @@
+---
+interface Props {
+  id: string;
+  band?: boolean;
+  class?: string;
+  labelledby?: string | null;
+}
+
+const { id, band = false, class: className = "", labelledby = `${id}-heading` } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby ?? undefined}
+  class:list={[band && "section-band", className]}
+>
+  <div class="shell section-pad">
+    <slot />
+  </div>
+</section>
