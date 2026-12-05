@@ -94,9 +94,28 @@ The five products map to three areas and three connection stages:
 Counts, number words and the "areas overlap" sentence are derived from the data. Do not hand-write
 them in components.
 
+### Current releases
+
+| Product     | Release | Install                                     |
+| ----------- | ------- | ------------------------------------------- |
+| Hilbras SDK | 4.0.6   | `npm install @hilbras/sdk`                  |
+| OmniHilbras | 4.14.5  | `npm i -g @hilbras/omnihilbras`             |
+| Remembra    | 5.7.1   | `npm install -g @hilbras/remembra`          |
+| OmniCode    | 1.7.4   | `npm install -g @hilbras/omnicode`          |
+| OmniCloud   | 1.0.0   | `docker compose up -d` (self-hosted source) |
+
+Product facts are taken from the published packages and the current repositories as of
+2026-12-06. OmniCloud's 1.0 codebase is self-hosted and has no npm release, so its page shows a
+Docker install instead of an npm package.
+
+Brand logos come from the projects themselves: OmniCode, OmniHilbras and OmniCloud ship SVG marks.
+The SDK and Remembra repositories do not ship an SVG mark, so those two products use the site's
+geometric product mark. The old `/products/remembera/` URL 301-redirects to `/products/remembra/`
+through `public/_redirects`.
+
 ### Add or update a product
 
-1. Add/update the entry in `rawProducts` in `src/data/areas.ts`.
+1. Add/update the entry in `rawProducts` in `src/data/areas.ts` (published facts as of 2026-12-06).
 2. Add the product id to the relevant `areas[].products` list (and its primary `area`).
 3. Add the id to a stage, or create a new stage with at least one product.
 4. Add a brand logo in `public/logos/` and map it in `src/data/logos.ts` if one exists; otherwise the

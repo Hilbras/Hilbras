@@ -1,0 +1,3 @@
+/products/remembera/ /products/remembra/ 301
+/products/remembera /products/remembra/ 301
+/products/remembera/* /products/remembra/:splat 301

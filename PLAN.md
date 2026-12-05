@@ -1,6 +1,6 @@
 # Hilbras site rebuild — plan
 
-## Status (2026-12-05)
+## Status (2026-12-06)
 
 Implemented and verified in `Hilbras/`:
 
@@ -16,6 +16,9 @@ Implemented and verified in `Hilbras/`:
 - **Delivery**: Cloudflare `_headers`, immutable asset caching, `wrangler.toml`.
 - **Quality gates**: `astro check` (0/0/0), ESLint, Prettier, 7 Vitest content tests, internal link
   checker, 15 Playwright/responsive/axe tests, and a median-of-three Lighthouse CI gate.
+- **Content refresh**: product pages now use the published packages and current repositories:
+  SDK 4.0.6, OmniHilbras 4.14.5, Remembra 5.7.1, OmniCode 1.7.4 and the OmniCloud 1.0 Docker
+  release. Remembra is spelled correctly and its old URL redirects.
 - **Performance**: 5–7 KB of JavaScript, self-hosted fonts, desktop-only particle motion, deferred
   below-the-fold layout. Lighthouse 13 mobile home: 100 across all four categories, LCP ~1.0 s,
   TBT 0 ms. Median-of-three CI gate passed on all seven canonical pages: 91–100 performance,
@@ -80,8 +83,8 @@ Versions come from the published packages where available:
 - `@hilbras/sdk` 4.0.6
 - `@hilbras/omnicode` 1.7.4
 - `@hilbras/omnihilbras` 4.14.5
-- `@hilbras/omnicloud` 0.6.0
-- Remembra: version taken from the repository; no published npm package is assumed.
+- `@hilbras/omnicloud` 0.6.0 (the current self-hosted 1.0.0 codebase ships via Docker, not npm)
+- `@hilbras/remembra` 5.7.1
 
 ## Phases
 

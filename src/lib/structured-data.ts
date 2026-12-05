@@ -58,14 +58,12 @@ function webPageNode(path: string, name: string, description: string): Record<st
 function productNode(product: Product): Record<string, unknown> {
   const developer = product.developer;
   const schema = productSchemas[product.kind];
-  const sameAs = [
-    product.repository,
-    product.href,
-    product.documentation,
-    developer
-      ? `https://www.npmjs.com/package/${developer.package.replace(/^@/, "%40").replace("/", "%2F")}`
-      : undefined,
-  ].filter((value): value is string => Boolean(value));
+  const npmUrl = developer?.package
+    ? `https://www.npmjs.com/package/${developer.package.replace(/^@/, "%40").replace("/", "%2F")}`
+    : undefined;
+  const sameAs = [product.repository, product.href, product.documentation, npmUrl].filter(
+    (value): value is string => Boolean(value),
+  );
 
   return {
     "@type": schema.type,

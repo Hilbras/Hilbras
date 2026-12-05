@@ -6,14 +6,14 @@ export const site = {
   tagline: "Technology for building what comes next.",
   headline: "Build. Connect. Create.",
   description:
-    "Hilbras is an independent technology company building AI infrastructure, developer tools, and application platforms.",
+    "Hilbras is an independent technology company building AI infrastructure, developer tools, and self-hosted platforms.",
   searchTitle: "Hilbras — AI, Developer Tools & Cloud Platforms",
   searchDescription:
-    "Hilbras builds independent, open-source software: a TypeScript AI SDK, LLM gateway, agent memory, coding CLI, and self-hosted cloud storage.",
+    "Independent, open-source software: a TypeScript AI SDK, local AI gateway, agent memory, coding runtime and self-hosted cloud drive.",
   socialHandle: "@lacrous0",
   imageAlt: "Hilbras — a technology ecosystem of independent products.",
   logo: "/brand-mark.svg",
-  lastModified: "2026-12-05",
+  lastModified: "2026-12-06",
   organisation: {
     legalName: "Hilbras",
     founding: "2026",
@@ -153,12 +153,10 @@ export const footerGroups: ReadonlyArray<{ title: string; links: readonly NavLin
   },
   {
     title: "Documentation",
-    links: products
-      .filter((product) => product.documentation)
-      .map((product) => ({
-        href: product.documentation!,
-        label: `${product.name} docs`,
-      })),
+    links: products.flatMap((product) => {
+      const href = product.page?.docs?.docs ?? product.documentation;
+      return href ? [{ href, label: `${product.name} docs` }] : [];
+    }),
   },
   {
     title: "Company",

@@ -33,9 +33,13 @@ const description = product.page?.metaDescription ?? product.description;
 const tagline = product.page?.tagline ?? product.summary;
 
 const docs = product.page?.docs;
-const npmUrl = product.developer
-  ? `https://www.npmjs.com/package/${product.developer.package}`
-  : undefined;
+const release = product.developer;
+const npmUrl = release?.package ? `https://www.npmjs.com/package/${release.package}` : undefined;
+const releaseLede = release
+  ? release.package
+    ? `Published as ${release.package} under the ${release.license} licence.`
+    : `Self-hosted source release under the ${release.license} licence.`
+  : "";
 
 type ProductLink = { label: string; href: string; kind: "github" | "web" | "npm" | "docs" };
 const links: ProductLink[] = [];
@@ -44,10 +48,17 @@ if (product.repository) links.push({ label: "Source", href: product.repository, 
 if (product.href) links.push({ label: "Visit site", href: product.href, kind: "web" });
 if (docs?.npm ?? npmUrl)
   links.push({ label: "npm package", href: (docs?.npm ?? npmUrl)!, kind: "npm" });
-if (docs?.demo) links.push({ label: "Live demo", href: docs.demo, kind: "web" });
-if (docs?.site) links.push({ label: "Documentation", href: docs.site, kind: "docs" });
+if (docs?.demo) links.push({ label: "Project site", href: docs.demo, kind: "web" });
+if (docs?.site) links.push({ label: "Project site", href: docs.site, kind: "web" });
+if (docs?.docs ?? product.documentation)
+  links.push({
+    label: "Documentation",
+    href: (docs?.docs ?? product.documentation)!,
+    kind: "docs",
+  });
 if (docs?.changelog) links.push({ label: "Changelog", href: docs.changelog, kind: "docs" });
 
+const uniqueLinks = [...new Map(links.map((link) => [link.href, link])).values()];
 const related = products.filter((candidate) => candidate.id !== product.id).slice(0, 3);
 const capabilities = product.positioning?.capabilities ?? [];
 ---
@@ -123,6 +134,25 @@ const capabilities = product.positioning?.capabilities ?? [];
         <p class="muted max-w-2xl text-sm leading-relaxed">{product.description}</p>
       </Reveal>
 
+      {release && (
+        <Reveal class="mt-8 grid gap-3 sm:grid-cols-3">
+          <div class="panel px-4 py-3">
+            <p class="mono-label">Version</p>
+            <p class="mt-1 text-sm font-medium">v{release.version}</p>
+          </div>
+          <div class="panel px-4 py-3">
+            <p class="mono-label">License</p>
+            <p class="mt-1 text-sm font-medium">{release.license}</p>
+          </div>
+          <div class="panel min-w-0 px-4 py-3">
+            <p class="mono-label">Install</p>
+            <p class="mt-1 truncate font-mono text-xs" title={release.install}>
+              {release.install}
+            </p>
+          </div>
+        </Reveal>
+      )}
+
       <Reveal class="mt-8">
         <AssuranceRow
           labels={[
@@ -162,26 +192,24 @@ const capabilities = product.positioning?.capabilities ?? [];
   </Section>
 
   <Section id="install" band>
-    {product.developer ? (
+    {release ? (
       <>
         <SectionHeader id="install-heading" eyebrow="Getting started">
           <Fragment slot="title">Install</Fragment>
-          <Fragment slot="lede">
-            Published as {product.developer.package} under the {product.developer.license} licence.
-          </Fragment>
+          <Fragment slot="lede">{releaseLede}</Fragment>
         </SectionHeader>
 
         <Reveal class="card mx-auto mt-8 max-w-2xl overflow-hidden">
           <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-2/40 px-4 py-2.5 sm:px-5">
             <span class="font-mono text-11 text-gold-text">$ terminal</span>
-            <span class="muted font-mono text-2xs">verified {product.developer.verified}</span>
+            <span class="muted font-mono text-2xs">verified {release.verified}</span>
           </div>
           <div class="px-4 py-5 sm:px-5">
-            <p class="font-mono text-sm sm:text-base">{product.developer.install}</p>
+            <p class="font-mono text-sm sm:text-base">{release.install}</p>
             <p class="muted mt-3 font-mono text-11">
-              {product.developer.package} · v{product.developer.version} ·{" "}
-              {product.developer.license}
+              {release.package ?? "source release"} · v{release.version} · {release.license}
             </p>
+            {release.note && <p class="muted mt-3 text-xs leading-relaxed">{release.note}</p>}
           </div>
         </Reveal>
       </>
@@ -205,7 +233,7 @@ const capabilities = product.positioning?.capabilities ?? [];
 
     <Reveal class="mx-auto mt-8 max-w-2xl">
       <ul class="card flex flex-col gap-1 overflow-hidden p-2">
-        {links.map((link) => {
+        {uniqueLinks.map((link) => {
           const external = isExternalHref(link.href);
           return (
             <li>

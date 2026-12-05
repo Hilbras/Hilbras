@@ -10,7 +10,7 @@ export default defineConfig({
       filter: (page) => !page.endsWith("/404/"),
       serialize: (item) => ({
         ...item,
-        lastmod: new Date("2026-12-05").toISOString(),
+        lastmod: new Date("2026-12-06").toISOString(),
       }),
     }),
   ],

@@ -7,14 +7,29 @@ describe("content model", () => {
   it("ships the five planned products and three areas", () => {
     expect(products.map((product) => product.id)).toEqual([
       "sdk",
-      "remembera",
       "omnihilbras",
+      "remembra",
       "omnicode",
       "omnicloud",
     ]);
     expect(areas.map((area) => area.id)).toEqual(["ai", "developer-infrastructure", "platforms"]);
     expect(counts.products).toBe(5);
     expect(counts.areas).toBe(3);
+  });
+
+  it("ships a release and install path for every product", () => {
+    for (const product of products) {
+      expect(product.developer, product.id).toBeDefined();
+      expect(product.developer?.version, product.id).toBeTruthy();
+      expect(product.developer?.install, product.id).toBeTruthy();
+      expect(product.developer?.license, product.id).toBe("MIT");
+      expect(product.developer?.verified, product.id).toBe("2026-12-06");
+    }
+  });
+
+  it("uses the corrected Remembra identity", () => {
+    expect(products.some((product) => product.id === "remembra")).toBe(true);
+    expect(products.some((product) => product.id === "remembera")).toBe(false);
   });
 
   it("keeps ids unique", () => {

@@ -8,18 +8,20 @@ export type BrandLogo = {
   source: string;
 };
 
+// The SDK and Remembra repositories ship no SVG brand mark, so those
+// products use the geometric mark from the data layer.
 const logos: Record<string, BrandLogo> = {
   omnicloud: {
     file: "/logos/omnicloud.svg",
-    source: "OmniCloud/brand/logo-mark.svg",
+    source: "OmniCloud/apps/site/public/brand/logo-mark.svg",
   },
   omnicode: {
     file: "/logos/omnicode.svg",
-    source: "OmniCode-V/public/icon.svg",
+    source: "OmniCode/public/icon.svg",
   },
   omnihilbras: {
     file: "/logos/omnihilbras.svg",
-    source: "OmniHilbras/brand/logo-mark.svg",
+    source: "OmniHilbras.old/brand/logo-mark.svg",
   },
 };
 

@@ -87,6 +87,25 @@ test("products index has one h1 and its own canonical", async ({ page }) => {
   );
 });
 
+test("Remembra uses the corrected identity and package", async ({ page }) => {
+  const response = await page.goto("/products/remembra/", { waitUntil: "networkidle" });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveText("Remembra");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://www.hilbras.com/products/remembra/",
+  );
+  await expect(page.locator("body")).toContainText("npm install -g @hilbras/remembra");
+  await expect(page.locator("body")).toContainText("Thirteen MCP tools");
+});
+
+test("OmniCloud shows the Docker install and no npm package", async ({ page }) => {
+  await page.goto("/products/omnicloud/", { waitUntil: "networkidle" });
+  await expect(page.locator("body")).toContainText("docker compose up -d");
+  await expect(page.locator("body")).toContainText("copy .env.example to .env");
+  await expect(page.locator("body")).not.toContainText("npm package");
+});
+
 test("unknown routes return the 404 page", async ({ page }) => {
   const response = await page.goto("/not-a-product/", { waitUntil: "networkidle" });
   expect(response?.status()).toBe(404);
