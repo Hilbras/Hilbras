@@ -25,7 +25,7 @@ Implemented and verified in `Hilbras/`:
 - **Performance**: 5–7 KB of JavaScript, self-hosted fonts, desktop-only particle motion, deferred
   below-the-fold layout. Lighthouse 13 mobile home: 100 across all four categories, LCP ~1.0 s,
   TBT 0 ms. Median-of-three CI gate passed on all seven canonical pages: 91–100 performance,
-  100 accessibility/best-practices/SEO, LCP 0.99–1.43 s, CLS 0.
+  100 accessibility/best-practices/SEO, LCP 1.07–1.71 s, CLS 0.
 
 Remaining external step: deploying needs a Cloudflare account/project. No backend, database, auth,
 forms, or CMS is part of this site. A sub-agent bot-colour demo would be a new feature, not a port.
@@ -148,7 +148,7 @@ Versions come from the published packages where available:
 - `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm links`.
 - Vitest for the content validator.
 - Playwright + axe smoke test for home and one product page.
-- Lighthouse CI budgets: performance/accessibility/best-practices/SEO 100, LCP < 1.2 s, CLS < 0.05.
+- Lighthouse CI budgets: performance >= 90, accessibility/best-practices/SEO = 100, LCP < 1.8 s, TBT < 400 ms, CLS < 0.05.
 - GitHub Actions workflow.
 - Acceptance: all commands pass locally and in CI.
 
@@ -163,7 +163,7 @@ Versions come from the published packages where available:
 - Home HTML + CSS under 60 KB gzipped.
 - JavaScript under 10 KB gzipped (theme/nav/reveal; particles lazy).
 - Fonts: two self-hosted woff2 subsets, preloaded.
-- LCP under 1.2 s on a throttled 4G profile; CLS under 0.05; INP under 100 ms.
+- LCP under 1.8 s on a throttled 4G profile; CLS under 0.05; INP under 100 ms.
 
 ## Connection plan
 

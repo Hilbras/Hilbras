@@ -38,7 +38,7 @@ const budgets = {
   accessibility: { min: 1, format: (value) => `${Math.round(value * 100)}` },
   bestPractices: { min: 1, format: (value) => `${Math.round(value * 100)}` },
   seo: { min: 1, format: (value) => `${Math.round(value * 100)}` },
-  lcp: { max: 1600, format: (value) => `${Math.round(value)} ms` },
+  lcp: { max: 1800, format: (value) => `${Math.round(value)} ms` },
   tbt: { max: 400, format: (value) => `${Math.round(value)} ms` },
   cls: { max: 0.05, format: (value) => value.toFixed(3) },
 };

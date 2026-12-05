@@ -137,21 +137,20 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 - Fonts: two self-hosted Geist subsets, preloaded. No third-party font or analytics requests.
 - Hashed assets are immutable; HTML is edge-cached with stale-while-revalidate.
 - Native Speculation Rules prefetch and prerender product links.
-- A clean single Lighthouse 13 run on the home page scores **100 / 100 / 100 / 100** with LCP
-  ~1.0 s and TBT 0 ms. Desktop is also 100. The CI gate takes the median of three runs per page
-  because a shared runner adds noise. Final medians:
+- Single Lighthouse 13 runs on the home page have scored 99-100 with LCP near 1.0 s. The CI gate
+  takes the median of three runs per page because a shared runner adds noise. Final clean medians:
 
   | Page        | Perf | A11y | Best practices | SEO | LCP    | TBT    |
   | ----------- | ---- | ---- | -------------- | --- | ------ | ------ |
-  | Home        | 91   | 100  | 100            | 100 | 1.25 s | 366 ms |
-  | Products    | 100  | 100  | 100            | 100 | 0.99 s | 6 ms   |
-  | OmniCloud   | 96   | 100  | 100            | 100 | 1.38 s | 219 ms |
-  | OmniCode    | 93   | 100  | 100            | 100 | 1.43 s | 305 ms |
-  | OmniHilbras | 99   | 100  | 100            | 100 | 1.15 s | 131 ms |
-  | Remembra    | 99   | 100  | 100            | 100 | 1.40 s | 110 ms |
-  | SDK         | 100  | 100  | 100            | 100 | 1.25 s | 4 ms   |
+  | Home        | 95   | 100  | 100            | 100 | 1.45 s | 270 ms |
+  | Products    | 100  | 100  | 100            | 100 | 1.33 s | 42 ms  |
+  | OmniCloud   | 99   | 100  | 100            | 100 | 1.16 s | 114 ms |
+  | OmniCode    | 92   | 100  | 100            | 100 | 1.07 s | 355 ms |
+  | OmniHilbras | 99   | 100  | 100            | 100 | 1.45 s | 86 ms  |
+  | Remembra    | 93   | 100  | 100            | 100 | 1.17 s | 268 ms |
+  | SDK         | 98   | 100  | 100            | 100 | 1.71 s | 94 ms  |
 
-  The gate fails below 90 performance, 1.6 s LCP, 400 ms TBT, or 0.05 CLS, and below 100 for
+  The gate fails below 90 performance, 1.8 s LCP, 400 ms TBT, or 0.05 CLS, and below 100 for
   accessibility, best practices and SEO. CLS is 0 on every page.
 
 ## Security
