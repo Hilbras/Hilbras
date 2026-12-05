@@ -19,6 +19,9 @@ Implemented and verified in `Hilbras/`:
 - **Content refresh**: product pages now use the published packages and current repositories:
   SDK 4.0.6, OmniHilbras 4.14.5, Remembra 5.7.1, OmniCode 1.7.4 and the OmniCloud 1.0 Docker
   release. Remembra is spelled correctly and its old URL redirects.
+- **Logos**: the OmniCode, OmniHilbras and OmniCloud SVG marks are used in cards, navigation,
+  the connection map and product headers. SDK and Remembra have no SVG in their repositories, so
+  they use the geometric product mark.
 - **Performance**: 5–7 KB of JavaScript, self-hosted fonts, desktop-only particle motion, deferred
   below-the-fold layout. Lighthouse 13 mobile home: 100 across all four categories, LCP ~1.0 s,
   TBT 0 ms. Median-of-three CI gate passed on all seven canonical pages: 91–100 performance,

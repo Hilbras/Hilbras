@@ -574,6 +574,11 @@ main > section:nth-of-type(n + 3) {
   }
 }
 
+.catalogue-area {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
+}
+
 #about,
 article.reveal-card {
   content-visibility: auto;

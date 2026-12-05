@@ -49,7 +49,7 @@ import { buildProductsIndexJsonLd } from "../../lib/structured-data";
       {areas.map((area) => {
         const owned = productsInArea(area.id);
         return (
-          <div>
+          <div class="catalogue-area">
             <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
               <div>
                 <h2 class="section-title text-2xl sm:text-3xl">{area.name}</h2>
