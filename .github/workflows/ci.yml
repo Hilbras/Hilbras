@@ -50,6 +50,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: HTML and SEO contracts
+        run: pnpm seo
+
       - name: Internal links
         run: pnpm links
 
