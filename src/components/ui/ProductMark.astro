@@ -1,5 +1,6 @@
 ---
 import Mark from "./Mark.astro";
+import { brandLogoFor } from "../../data/logos";
 import type { Product } from "../../data/areas";
 
 interface Props {
@@ -7,6 +8,8 @@ interface Props {
   class?: string;
   glyphClass?: string;
   sizeClass?: string;
+  bare?: boolean;
+  eager?: boolean;
 }
 
 const {
@@ -14,16 +17,49 @@ const {
   class: className = "",
   glyphClass = "h-5 w-5",
   sizeClass = "h-11 w-11 rounded-xl",
+  bare = false,
+  eager = false,
 } = Astro.props;
+
+const logo = brandLogoFor(product.id);
 ---
 
-<span
-  class:list={[
-    "grid shrink-0 place-items-center border border-gold/25 bg-gold-soft text-gold-text",
-    sizeClass,
-    className,
-  ]}
-  aria-hidden="true"
->
-  <Mark id={product.mark} class={glyphClass} />
-</span>
+{bare ? (
+  logo ? (
+    <img
+      src={logo.file}
+      alt=""
+      width="64"
+      height="64"
+      class:list={["shrink-0 object-contain", glyphClass]}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      aria-hidden="true"
+    />
+  ) : (
+    <Mark id={product.mark} class={glyphClass} />
+  )
+) : (
+  <span
+    class:list={[
+      "grid shrink-0 place-items-center border border-gold/25 bg-gold-soft text-gold-text",
+      sizeClass,
+      className,
+    ]}
+    aria-hidden="true"
+  >
+    {logo ? (
+      <img
+        src={logo.file}
+        alt=""
+        width="64"
+        height="64"
+        class="h-full w-full object-contain p-1"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    ) : (
+      <Mark id={product.mark} class={glyphClass} />
+    )}
+  </span>
+)}

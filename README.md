@@ -108,9 +108,9 @@ Product facts are taken from the published packages and the current repositories
 2026-12-06. OmniCloud's 1.0 codebase is self-hosted and has no npm release, so its page shows a
 Docker install instead of an npm package.
 
-Brand logos come from the projects themselves: OmniCode, OmniHilbras and OmniCloud ship SVG marks.
-The SDK and Remembra repositories do not ship an SVG mark, so those two products use the site's
-geometric product mark. The old `/products/remembera/` URL 301-redirects to `/products/remembra/`
+Brand logos come from the projects themselves: OmniCode, OmniHilbras and OmniCloud ship SVG marks,
+now used in product cards, navigation and product headers. The SDK and Remembra repositories do not
+ship an SVG mark, so those two products use the site's geometric product mark. The old `/products/remembera/` URL 301-redirects to `/products/remembra/`
 through `public/_redirects`.
 
 ### Add or update a product

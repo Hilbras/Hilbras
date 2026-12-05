@@ -574,6 +574,12 @@ main > section:nth-of-type(n + 3) {
   }
 }
 
+#about,
+article.reveal-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
 footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 500px;

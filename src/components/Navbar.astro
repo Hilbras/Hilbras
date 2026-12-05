@@ -2,7 +2,7 @@
 import { areas, productsInArea } from "../data/areas";
 import { navLinks, site } from "../data/site";
 import HilbrasMark from "./ui/HilbrasMark.astro";
-import Mark from "./ui/Mark.astro";
+import ProductMark from "./ui/ProductMark.astro";
 import Icon from "./ui/Icon.astro";
 import ProductLink from "./ui/ProductLink.astro";
 import StatusPill from "./ui/StatusPill.astro";
@@ -56,7 +56,7 @@ import ThemeToggle from "./ThemeToggle.astro";
                           product={product}
                           class="flex items-center gap-2 rounded-md px-1.5 py-1 text-13 text-muted transition-colors hover:bg-gold-soft hover:text-gold-text"
                         >
-                          <Mark id={product.mark} class="h-3.5 w-3.5 shrink-0 text-gold" />
+                          <ProductMark product={product} bare glyphClass="h-3.5 w-3.5" />
                           <span class="min-w-0">
                             <span class="block truncate">{product.name}</span>
                             <span class="muted block truncate text-11">{product.summary}</span>
@@ -137,7 +137,7 @@ import ThemeToggle from "./ThemeToggle.astro";
                   product={product}
                   class="flex items-center gap-2 rounded-md py-1.5 text-13 text-muted"
                 >
-                  <Mark id={product.mark} class="h-4 w-4 shrink-0 text-gold" />
+                  <ProductMark product={product} bare glyphClass="h-4 w-4" />
                   {product.name}
                 </ProductLink>
               </li>

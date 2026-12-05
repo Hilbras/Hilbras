@@ -153,7 +153,7 @@ export function buildProductsIndexJsonLd(): Record<string, unknown> {
 }
 
 export function buildProductJsonLd(product: Product): Record<string, unknown> {
-  const name = `${product.name} — Hilbras`;
+  const name = product.name.includes("Hilbras") ? product.name : `${product.name} — Hilbras`;
   const description = product.page?.metaDescription ?? product.description;
   const url = productUrl(product);
 

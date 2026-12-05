@@ -106,6 +106,24 @@ test("OmniCloud shows the Docker install and no npm package", async ({ page }) =
   await expect(page.locator("body")).not.toContainText("npm package");
 });
 
+test("product pages use the project's own logo where one exists", async ({ page }) => {
+  for (const [id, hasLogo] of [
+    ["omnihilbras", true],
+    ["omnicode", true],
+    ["omnicloud", true],
+    ["sdk", false],
+    ["remembra", false],
+  ] as const) {
+    await page.goto(`/products/${id}/`, { waitUntil: "networkidle" });
+    const logo = page.locator("#product-intro img");
+    if (hasLogo) {
+      await expect(logo).toHaveAttribute("src", `/logos/${id}.svg`);
+    } else {
+      await expect(logo).toHaveCount(0);
+    }
+  }
+});
+
 test("unknown routes return the 404 page", async ({ page }) => {
   const response = await page.goto("/not-a-product/", { waitUntil: "networkidle" });
   expect(response?.status()).toBe(404);

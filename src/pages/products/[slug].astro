@@ -11,7 +11,6 @@ import GitHubMark from "../../components/ui/GitHubMark.astro";
 import Mark from "../../components/ui/Mark.astro";
 import Icon from "../../components/ui/Icon.astro";
 import { areaById, products, type Product } from "../../data/areas";
-import { brandLogoFor } from "../../data/logos";
 import { externalRel, isExternalHref } from "../../data/site";
 import { buildProductJsonLd } from "../../lib/structured-data";
 
@@ -28,7 +27,6 @@ interface Props {
 
 const { product } = Astro.props;
 const area = areaById.get(product.area);
-const logo = brandLogoFor(product.id);
 const description = product.page?.metaDescription ?? product.description;
 const tagline = product.page?.tagline ?? product.summary;
 
@@ -100,21 +98,12 @@ const capabilities = product.positioning?.capabilities ?? [];
 
       <Reveal class="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
         <div class="flex items-center gap-4">
-          {logo ? (
-            <span class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-gold/25 bg-gold-soft">
-              <img
-                src={logo.file}
-                alt={product.name}
-                width="64"
-                height="64"
-                class="h-full w-full object-contain"
-                loading="eager"
-                decoding="async"
-              />
-            </span>
-          ) : (
-            <ProductMark product={product} sizeClass="h-16 w-16 rounded-2xl" glyphClass="h-8 w-8" />
-          )}
+          <ProductMark
+            product={product}
+            sizeClass="h-16 w-16 rounded-2xl"
+            glyphClass="h-8 w-8"
+            eager
+          />
 
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-3">

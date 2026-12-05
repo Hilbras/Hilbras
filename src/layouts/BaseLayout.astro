@@ -27,7 +27,11 @@ const {
   jsonLd = buildHomeJsonLd(),
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${site.name}` : site.searchTitle;
+const pageTitle = title
+  ? title.includes(site.name)
+    ? title
+    : `${title} — ${site.name}`
+  : site.searchTitle;
 const canonical = new URL(path, site.domain).href;
 const ogImage = new URL(image, site.domain).href;
 const graph = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
