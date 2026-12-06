@@ -68,9 +68,17 @@ const year = site.organisation.founding;
 
   <div class="border-t border-line">
     <div class="shell flex flex-col items-center justify-between gap-2 py-5 text-xs sm:flex-row">
-      <span class="muted">
-        © {year} {site.organisation.legalName}. All rights reserved.
-      </span>
+      <div class="muted flex flex-wrap items-center gap-3">
+        <span>
+          © {year} {site.organisation.legalName}. All rights reserved.
+        </span>
+        <a href="/privacy/" class="footer-link">
+          Privacy
+        </a>
+        <a href="/terms/" class="footer-link">
+          Terms
+        </a>
+      </div>
       <span class="muted font-mono">An ecosystem, not a monolith.</span>
     </div>
   </div>

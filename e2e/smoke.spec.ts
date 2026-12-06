@@ -124,6 +124,25 @@ test("product pages use the project's own logo where one exists", async ({ page 
   }
 });
 
+test("privacy and terms pages are published and linked", async ({ page }) => {
+  for (const [path, heading] of [
+    ["/privacy/", "Privacy policy"],
+    ["/terms/", "Terms of use"],
+  ] as const) {
+    const response = await page.goto(path, { waitUntil: "networkidle" });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveText(heading);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://www.hilbras.com${path}`,
+    );
+  }
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator('footer a[href="/privacy/"]')).toHaveCount(1);
+  await expect(page.locator('footer a[href="/terms/"]')).toHaveCount(1);
+});
+
 test("unknown routes return the 404 page", async ({ page }) => {
   const response = await page.goto("/not-a-product/", { waitUntil: "networkidle" });
   expect(response?.status()).toBe(404);
