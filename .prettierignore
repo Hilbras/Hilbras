@@ -1,0 +1,11 @@
+.astro/
+dist/
+node_modules/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+public/fonts/
+public/icons/
+public/logos/
+public/og/
+.lighthouseci/

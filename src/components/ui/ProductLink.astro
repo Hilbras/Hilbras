@@ -1,0 +1,15 @@
+---
+import type { Product } from "../../data/areas";
+
+interface Props {
+  product: Product;
+  href?: string;
+  class?: string;
+}
+
+const { product, href = `/products/${product.id}/`, class: className = "" } = Astro.props;
+---
+
+<a href={href} class={className}>
+  <slot />
+</a>

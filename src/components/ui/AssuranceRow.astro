@@ -1,0 +1,24 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  labels: readonly string[];
+  class?: string;
+}
+
+const { labels, class: className = "" } = Astro.props;
+---
+
+<p
+  class:list={[
+    "muted flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-2xs tracking-claim uppercase",
+    className,
+  ]}
+>
+  {labels.map((label) => (
+    <span class="flex items-center gap-1.5">
+      <Icon name="check-circle" class="h-3 w-3 text-gold" />
+      {label}
+    </span>
+  ))}
+</p>

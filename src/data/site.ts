@@ -5,29 +5,15 @@ export const site = {
   domain: "https://www.hilbras.com",
   tagline: "Technology for building what comes next.",
   headline: "Build. Connect. Create.",
-  /**
-   * On-page description: the company, in the company's own voice. Used in the
-   * footer, the about copy and the JSON-LD organisation node.
-   */
   description:
-    "Hilbras is an independent technology company building AI infrastructure, developer tools, application platforms, and security tooling.",
-  /**
-   * The home page's search title: short, keyword-bearing, no trailing tagline
-   * flourish. ~55 characters so it survives truncation at every width Google
-   * tests.
-   */
-  searchTitle: "Hilbras — AI Infrastructure, Developer Tools & Security Software",
-  /**
-   * The home page's meta description: ~155 characters, names what the company
-   * builds and who it is for, so a search result reads as a company rather
-   * than a product.
-   */
+    "Hilbras is an independent technology company building AI infrastructure, developer tools, and self-hosted platforms.",
+  searchTitle: "Hilbras — AI, Developer Tools & Cloud Platforms",
   searchDescription:
-    "Hilbras builds independent, open-source software: a TypeScript AI SDK, LLM gateway, agent memory, identity platform, coding CLI, cloud storage, and security tooling.",
-  /** The X/Twitter handle of the person the account belongs to, for the social preview's creator line. */
+    "Independent, open-source software: a TypeScript AI SDK, local AI gateway, agent memory, coding runtime and self-hosted cloud drive.",
   socialHandle: "@lacrous0",
   imageAlt: "Hilbras — a technology ecosystem of independent products.",
-  lastModified: "2026-11-12",
+  logo: "/brand-mark.svg",
+  lastModified: "2026-12-06",
   organisation: {
     legalName: "Hilbras",
     founding: "2026",
@@ -54,7 +40,7 @@ export const audiences = [
     id: "developers",
     title: "Developers",
     lede: "Build on modular infrastructure instead of assembling it yourself.",
-    body: "Every Hilbras product is usable on its own. Take the SDK, or the gateway, or identity, and keep the rest of the surface out of your way until you want it.",
+    body: "Every Hilbras product is usable on its own. Take the SDK, or the gateway, or memory, and keep the rest of the surface out of your way until you want it.",
     points: [
       "Install one package, not a platform",
       "Bring your own keys and your own infrastructure",
@@ -70,19 +56,19 @@ export const audiences = [
     points: [
       "Self-hosted or vendor-controlled, your choice",
       "Extensible at the edges that actually change",
-      "Auditable identity and access by default",
+      "Auditable decisions and access by default",
     ],
     cta: { href: "/#philosophy", label: "How we build" },
   },
   {
-    id: "creators",
-    title: "Creators",
-    lede: "Create, publish, automate, and manage digital content.",
-    body: "Platforms and runtimes for the people who need to publish consistently. Connect the accounts you already have, describe what you want, and keep control of what goes out.",
+    id: "self-hosters",
+    title: "Self-hosters",
+    lede: "Own the infrastructure, the keys, and the data.",
+    body: "The gateway keeps provider keys on your machine, the storage runs on your own account, and the coding CLI runs locally. You can inspect the path a request takes instead of trusting a dashboard.",
     points: [
-      "One place to plan and run a publishing schedule",
-      "Automation with an approval step where it matters",
-      "Extensions instead of migrations",
+      "Keys stay on your machine, not a vendor's",
+      "Storage runs on an account you already own",
+      "Every hop is inspectable and replaceable",
     ],
     cta: { href: "/#ecosystem", label: "Explore the ecosystem" },
   },
@@ -124,12 +110,28 @@ export const principles = [
 export const vision = {
   lede: "Hilbras is not one application. The long-term work is a technology ecosystem, built in the order the layers actually depend on each other.",
   stages: [
-    { id: "identity", label: "Identity", body: "Knowing who is asking, and what they are allowed to do." },
+    {
+      id: "interfaces",
+      label: "Interfaces",
+      body: "The surfaces where people and software meet the system.",
+    },
     { id: "ai", label: "AI", body: "Reaching models through infrastructure you control." },
     { id: "memory", label: "Memory", body: "Keeping what matters past the end of a session." },
-    { id: "applications", label: "Applications", body: "Runtimes that turn infrastructure into products." },
-    { id: "automation", label: "Automation", body: "Work that runs on a schedule, with humans in the loop." },
-    { id: "development", label: "Development", body: "Tools for building the next piece of the ecosystem." },
+    {
+      id: "applications",
+      label: "Applications",
+      body: "Runtimes that turn infrastructure into products.",
+    },
+    {
+      id: "automation",
+      label: "Automation",
+      body: "Work that runs on a schedule, with humans in the loop.",
+    },
+    {
+      id: "development",
+      label: "Development",
+      body: "Tools for building the next piece of the ecosystem.",
+    },
     { id: "collaboration", label: "Collaboration", body: "Shared work, review, and community." },
     { id: "computing", label: "Computing", body: "The environment all of it runs in." },
   ],
@@ -151,12 +153,10 @@ export const footerGroups: ReadonlyArray<{ title: string; links: readonly NavLin
   },
   {
     title: "Documentation",
-    links: products
-      .filter((product) => product.documentation)
-      .map((product) => ({
-        href: product.documentation!,
-        label: `${product.name} docs`,
-      })),
+    links: products.flatMap((product) => {
+      const href = product.page?.docs?.docs ?? product.documentation;
+      return href ? [{ href, label: `${product.name} docs` }] : [];
+    }),
   },
   {
     title: "Company",
@@ -187,11 +187,40 @@ export const counts = {
 } as const;
 
 const ONES = [
-  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
 ] as const;
 
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"] as const;
+const TENS = [
+  "",
+  "",
+  "twenty",
+  "thirty",
+  "forty",
+  "fifty",
+  "sixty",
+  "seventy",
+  "eighty",
+  "ninety",
+] as const;
 
 export function spell(value: number): string {
   if (!Number.isInteger(value) || value < 0) {
@@ -199,7 +228,9 @@ export function spell(value: number): string {
   }
   if (value < ONES.length) return ONES[value];
   if (value > 999_999) {
-    throw new RangeError(`spell(${value}): above a million, which is a number this has not thought about`);
+    throw new RangeError(
+      `spell(${value}): above a million, which is a number this has not thought about`,
+    );
   }
   if (value < 100) {
     const tens = TENS[Math.floor(value / 10)];
@@ -225,3 +256,19 @@ export function isExternalHref(href: string): boolean {
 export function externalRel(href: string): "noreferrer noopener" | undefined {
   return isExternalHref(href) ? "noreferrer noopener" : undefined;
 }
+
+const allProductsPublic = counts.public === counts.products;
+
+export const productsLede = `${sentence(counts.products)} projects, each at whatever stage it has reached. ${
+  allProductsPublic ? `All ${spell(counts.products)}` : `${sentence(counts.public)} of them`
+} are public today, with source, issues, and releases where the project has them.`;
+
+export const ecosystemNote =
+  counts.multiArea > 0
+    ? `Areas overlap on purpose: ${spell(counts.multiArea)} of these products ${
+        counts.multiArea === 1 ? "sits" : "sit"
+      } in more than one. The ecosystem is a graph, not a catalogue.`
+    : "Each product has one primary area today. The ecosystem is a graph, not a catalogue.";
+
+export const technologyNote =
+  "The areas are a map, not a filing cabinet. A product can appear in more than one, and the work is the same.";

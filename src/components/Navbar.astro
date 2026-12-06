@@ -1,0 +1,165 @@
+---
+import { areas, productsInArea } from "../data/areas";
+import { navLinks, site } from "../data/site";
+import HilbrasMark from "./ui/HilbrasMark.astro";
+import ProductMark from "./ui/ProductMark.astro";
+import Icon from "./ui/Icon.astro";
+import ProductLink from "./ui/ProductLink.astro";
+import StatusPill from "./ui/StatusPill.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<header class="nav-blur sticky top-0 z-50 border-b border-line/70">
+  <nav class="shell relative flex h-16 items-center gap-6" aria-label="Main">
+    <a
+      href="/"
+      class="flex shrink-0 items-center gap-2.5 rounded-lg text-15 font-semibold tracking-tight"
+    >
+      <HilbrasMark class="h-[18px] w-[18px] text-gold" />
+      <span>{site.name}</span>
+    </a>
+
+    <div class="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 lg:flex">
+      <div data-nav-products>
+        <button
+          type="button"
+          class="nav-link inline-flex items-center gap-1"
+          aria-expanded="false"
+          aria-controls="products-panel"
+          data-nav-products-toggle
+        >
+          Products
+          <Icon
+            name="chevron-down"
+            class="h-3.5 w-3.5 transition-transform duration-200"
+            data-nav-chevron
+          />
+        </button>
+
+        <div
+          id="products-panel"
+          class="nav-products-panel"
+          data-state="closed"
+          data-nav-products-panel
+          aria-hidden="true"
+          inert
+        >
+          <div class="card max-h-[min(38rem,calc(100vh-7rem))] overflow-y-auto overscroll-contain p-2">
+            <ul class="grid grid-cols-2 gap-x-2 gap-y-0.5">
+              {areas.map((area) => (
+                <li class="min-w-0 px-2 py-2">
+                  <p class="mono-label">{area.name}</p>
+                  <ul class="mt-1.5 space-y-0.5">
+                    {productsInArea(area.id).map((product) => (
+                      <li class="min-w-0">
+                        <ProductLink
+                          product={product}
+                          class="flex items-center gap-2 rounded-md px-1.5 py-1 text-13 text-muted transition-colors hover:bg-gold-soft hover:text-gold-text"
+                        >
+                          <ProductMark product={product} bare glyphClass="h-3.5 w-3.5" />
+                          <span class="min-w-0">
+                            <span class="block truncate">{product.name}</span>
+                            <span class="muted block truncate text-11">{product.summary}</span>
+                          </span>
+                          <StatusPill status={product.status} compact />
+                        </ProductLink>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {navLinks.map((link) => (
+        <a href={link.href} class="nav-link">
+          {link.label}
+        </a>
+      ))}
+    </div>
+
+    <div class="ml-auto flex items-center gap-2.5">
+      <a
+        href={site.organisation.github}
+        class="btn-quiet hidden xl:inline-flex"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        GitHub
+        <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+      <a href="/#start" class="btn-gold hidden sm:inline-flex">
+        Get started
+        <Icon name="arrow-up-right" class="h-4 w-4" />
+      </a>
+      <ThemeToggle />
+      <button
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-nav-mobile-toggle
+        class="muted grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-bg-soft hover:text-gold-text lg:hidden"
+      >
+        <Icon name="menu" class="h-5 w-5" data-nav-mobile-open />
+        <Icon name="x" class="hidden h-5 w-5" data-nav-mobile-close />
+      </button>
+    </div>
+  </nav>
+
+  <div
+    id="mobile-nav"
+    class="disclosure-mobile overflow-hidden border-t border-line bg-bg-soft/95 lg:hidden"
+    data-state="closed"
+    data-nav-mobile
+    aria-hidden="true"
+    hidden
+    inert
+  >
+    <div class="shell max-h-[70vh] overflow-y-auto py-3">
+      {navLinks.map((link) => (
+        <a href={link.href} class="nav-link px-2 py-2.5">
+          {link.label}
+        </a>
+      ))}
+
+      <p class="mono-label mt-3 px-2">Products</p>
+      {areas.map((area) => (
+        <div class="mt-2 px-2">
+          <p class="text-13 font-semibold">{area.name}</p>
+          <ul class="mt-1 space-y-0.5">
+            {productsInArea(area.id).map((product) => (
+              <li>
+                <ProductLink
+                  product={product}
+                  class="flex items-center gap-2 rounded-md py-1.5 text-13 text-muted"
+                >
+                  <ProductMark product={product} bare glyphClass="h-4 w-4" />
+                  {product.name}
+                </ProductLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <a
+        href={site.organisation.github}
+        class="btn-ghost mt-4 w-full"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        GitHub
+        <Icon name="arrow-up-right" class="h-4 w-4" />
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+      <a href="/#start" class="btn-gold mt-2 w-full">
+        Get started
+        <Icon name="arrow-up-right" class="h-4 w-4" />
+      </a>
+    </div>
+  </div>
+</header>

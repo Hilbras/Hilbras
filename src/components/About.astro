@@ -1,0 +1,50 @@
+---
+import Icon from "./ui/Icon.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+
+const points = [
+  {
+    icon: "box",
+    title: "Every product stands on its own.",
+    body: "Each project is designed to be worth installing on its own, with a clear job and a maintainable surface.",
+  },
+  {
+    icon: "puzzle",
+    title: "Connect them when it creates more value.",
+    body: "Shared routing, shared memory, shared storage. Integration is a bonus you can take, not a dependency you inherit.",
+  },
+] as const;
+---
+
+<Section id="about" band>
+  <SectionHeader id="about-heading" eyebrow="What is Hilbras">
+    <Fragment slot="title">A technology company, not a single product.</Fragment>
+    <Fragment slot="lede">
+      Hilbras is an independent company building software products and infrastructure across several
+      areas of modern computing. Some of them are infrastructure you install. Some of them are
+      applications you use. They share a company, not a runtime.
+    </Fragment>
+  </SectionHeader>
+
+  <div class="stagger mt-10 grid gap-4 md:grid-cols-2">
+    {points.map((point) => (
+      <Reveal variant="card" class="card group relative overflow-hidden p-6 sm:p-7">
+        <div class="mb-7 flex items-center justify-between">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-gold/25 bg-gold-soft text-gold-text">
+            <Icon name={point.icon} class="h-5 w-5" />
+          </span>
+          <span class="mono-label transition-colors group-hover:text-gold-text">Principle</span>
+        </div>
+        <h3 class="text-lg font-semibold tracking-card">{point.title}</h3>
+        <p class="muted mt-3 text-sm leading-relaxed">{point.body}</p>
+        <div class="card-glow" aria-hidden="true"></div>
+      </Reveal>
+    ))}
+  </div>
+
+  <Reveal class="muted mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed">
+    New products arrive on their own schedules. Nothing on this page requires a second one to work.
+  </Reveal>
+</Section>

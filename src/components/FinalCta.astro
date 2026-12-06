@@ -1,0 +1,52 @@
+---
+import { site } from "../data/site";
+import AssuranceRow from "./ui/AssuranceRow.astro";
+import GitHubMark from "./ui/GitHubMark.astro";
+import Icon from "./ui/Icon.astro";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+
+const assurances = ["Actively developed", "Your infrastructure, your keys", "No bundling required"];
+---
+
+<Section id="start">
+  <Reveal
+    variant="card"
+    class="card relative overflow-hidden px-6 py-12 text-center sm:px-10 sm:py-16"
+  >
+    <div
+      aria-hidden="true"
+      class="glow-wash pointer-events-none absolute inset-x-0 -top-32 h-64 opacity-60 blur-3xl"
+    ></div>
+
+    <div class="relative">
+      <span class="eyebrow">Start anywhere</span>
+      <h2 id="start-heading" class="section-title mx-auto mt-5 max-w-2xl text-balance">
+        Build what comes <span class="gold-text">next.</span>
+      </h2>
+      <p class="muted mx-auto mt-4 max-w-lg text-sm leading-relaxed sm:text-base">
+        Explore the Hilbras ecosystem and find the technologies we are building for developers,
+        businesses, and self-hosters.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="/#products" class="btn-gold">
+          Explore products
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a
+          href={site.organisation.github}
+          class="btn-ghost"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          <GitHubMark class="h-4 w-4" />
+          Visit GitHub
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+
+      <AssuranceRow labels={assurances} class="mt-7" />
+    </div>
+  </Reveal>
+</Section>

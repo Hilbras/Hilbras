@@ -1,0 +1,108 @@
+---
+import { areas } from "../data/areas";
+import { counts, heroAssurances, site, spell } from "../data/site";
+import AssuranceRow from "./ui/AssuranceRow.astro";
+import GitHubMark from "./ui/GitHubMark.astro";
+import HilbrasMark from "./ui/HilbrasMark.astro";
+import Icon from "./ui/Icon.astro";
+import Mark from "./ui/Mark.astro";
+
+const areaSentence = areas
+  .map((area) => area.name)
+  .reduce(
+    (list, name, index) =>
+      index === 0 ? name : index === areas.length - 1 ? `${list}, and ${name}` : `${list}, ${name}`,
+    "",
+  );
+---
+
+<section
+  id="intro"
+  aria-labelledby="intro-heading"
+  class="relative overflow-hidden border-b border-line/70"
+>
+  <div aria-hidden="true" class="bg-glow absolute inset-x-0 top-0 h-[620px] opacity-70"></div>
+  <div aria-hidden="true" class="grid-wash absolute inset-x-0 top-0 h-[620px] opacity-35"></div>
+
+  <div class="shell relative pt-16 pb-16 sm:pt-24 sm:pb-24">
+    <div class="text-center">
+      <span class="eyebrow hero-in hero-in-1">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        An independent technology company
+      </span>
+
+      <h1
+        id="intro-heading"
+        class="display-title hero-in hero-in-2 mx-auto mt-6 max-w-4xl text-balance"
+      >
+        Build. Connect. <span class="gold-text">Create.</span>
+      </h1>
+
+      <p class="muted hero-in hero-in-3 mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg">
+        Building across {areaSentence}.
+      </p>
+
+      <div class="hero-in hero-in-4 mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="/#ecosystem" class="btn-gold">
+          Explore the ecosystem
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a
+          href={site.organisation.github}
+          class="btn-ghost"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          <GitHubMark class="h-4 w-4" />
+          Explore GitHub
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+
+      <AssuranceRow labels={heroAssurances} class="hero-in hero-in-5 mt-7" />
+    </div>
+
+    <div class="hero-in hero-in-panel mx-auto mt-14 max-w-4xl sm:mt-20">
+      <div class="card overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:flex-nowrap sm:px-5">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold-soft text-gold-text">
+              <HilbrasMark class="h-3.5 w-3.5" />
+            </span>
+            <div class="min-w-0">
+              <p class="font-mono text-11 font-medium tracking-wide">hilbras / ecosystem</p>
+              <p class="muted mt-0.5 text-2xs">
+                {spell(counts.areas)} technology areas · {spell(counts.products)} products
+              </p>
+            </div>
+          </div>
+          <span class="flex shrink-0 items-center gap-1.5 rounded-full border border-gold/30 bg-gold-soft px-2.5 py-1 font-mono text-2xs text-gold-text">
+            <span class="soft-pulse h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+            in progress
+          </span>
+        </div>
+
+        <ul class="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {areas.map((area) => (
+            <li class="flex items-center gap-2.5 bg-surface px-4 py-4 sm:px-5">
+              <Mark id={area.mark} class="h-4 w-4 shrink-0 text-gold" />
+              <span class="text-13 leading-tight font-medium">{area.short}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2/40 px-4 py-3 sm:px-5">
+          <p class="muted text-11">
+            Every product stands on its own. The connections are an option, not a requirement.
+          </p>
+          <a href="/#connect" class="btn-quiet px-2 py-1 text-11 text-gold-text">
+            See how it connects
+            <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hairline"></div>
+</section>

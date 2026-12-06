@@ -1,0 +1,267 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductGrid from "../../components/ProductGrid.astro";
+import Section from "../../components/ui/Section.astro";
+import SectionHeader from "../../components/ui/SectionHeader.astro";
+import Reveal from "../../components/ui/Reveal.astro";
+import StatusPill from "../../components/ui/StatusPill.astro";
+import ProductMark from "../../components/ui/ProductMark.astro";
+import AssuranceRow from "../../components/ui/AssuranceRow.astro";
+import GitHubMark from "../../components/ui/GitHubMark.astro";
+import Mark from "../../components/ui/Mark.astro";
+import Icon from "../../components/ui/Icon.astro";
+import { areaById, products, type Product } from "../../data/areas";
+import { externalRel, isExternalHref } from "../../data/site";
+import { buildProductJsonLd } from "../../lib/structured-data";
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.id },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const area = areaById.get(product.area);
+const description = product.page?.metaDescription ?? product.description;
+const tagline = product.page?.tagline ?? product.summary;
+
+const docs = product.page?.docs;
+const release = product.developer;
+const npmUrl = release?.package ? `https://www.npmjs.com/package/${release.package}` : undefined;
+const releaseLede = release
+  ? release.package
+    ? `Published as ${release.package} under the ${release.license} licence.`
+    : `Self-hosted source release under the ${release.license} licence.`
+  : "";
+
+type ProductLink = { label: string; href: string; kind: "github" | "web" | "npm" | "docs" };
+const links: ProductLink[] = [];
+
+if (product.repository) links.push({ label: "Source", href: product.repository, kind: "github" });
+if (product.href) links.push({ label: "Visit site", href: product.href, kind: "web" });
+if (docs?.npm ?? npmUrl)
+  links.push({ label: "npm package", href: (docs?.npm ?? npmUrl)!, kind: "npm" });
+if (docs?.demo) links.push({ label: "Project site", href: docs.demo, kind: "web" });
+if (docs?.site) links.push({ label: "Project site", href: docs.site, kind: "web" });
+if (docs?.docs ?? product.documentation)
+  links.push({
+    label: "Documentation",
+    href: (docs?.docs ?? product.documentation)!,
+    kind: "docs",
+  });
+if (docs?.changelog) links.push({ label: "Changelog", href: docs.changelog, kind: "docs" });
+
+const uniqueLinks = [...new Map(links.map((link) => [link.href, link])).values()];
+const related = products.filter((candidate) => candidate.id !== product.id).slice(0, 3);
+const capabilities = product.positioning?.capabilities ?? [];
+---
+
+<BaseLayout
+  title={product.name}
+  description={description}
+  path={`/products/${product.id}/`}
+  image={`/og/${product.id}.png`}
+  imageAlt={`${product.name} — a Hilbras product`}
+  type="product"
+  jsonLd={buildProductJsonLd(product)}
+>
+  <section
+    id="product-intro"
+    aria-labelledby="product-heading"
+    class="relative overflow-hidden border-b border-line/70"
+  >
+    <div aria-hidden="true" class="bg-glow absolute inset-x-0 top-0 h-[420px] opacity-60"></div>
+    <div aria-hidden="true" class="grid-wash absolute inset-x-0 top-0 h-[420px] opacity-30"></div>
+
+    <div class="shell relative pt-8 pb-14 sm:pb-16">
+      <Reveal>
+        <nav
+          aria-label="Breadcrumb"
+          class="muted mb-8 flex flex-wrap items-center gap-1.5 font-mono text-2xs tracking-label uppercase"
+        >
+          <a href="/" class="transition-colors hover:text-gold-text">
+            Home
+          </a>
+          <span aria-hidden="true">/</span>
+          <a href="/products/" class="transition-colors hover:text-gold-text">
+            Products
+          </a>
+          <span aria-hidden="true">/</span>
+          <span class="text-gold-text">{product.name}</span>
+        </nav>
+      </Reveal>
+
+      <Reveal class="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
+        <div class="flex items-center gap-4">
+          <ProductMark
+            product={product}
+            sizeClass="h-16 w-16 rounded-2xl"
+            glyphClass="h-8 w-8"
+            eager
+          />
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-3">
+              <h1 id="product-heading" class="display-title text-4xl sm:text-5xl">
+                {product.name}
+              </h1>
+              <StatusPill status={product.status} />
+            </div>
+            {area && <p class="mono-label mt-1.5">{area.name}</p>}
+          </div>
+        </div>
+
+        <p class="muted mt-2 max-w-2xl text-base leading-relaxed sm:mt-0 sm:text-lg">{tagline}</p>
+      </Reveal>
+
+      <Reveal class="mt-8">
+        <p class="muted max-w-2xl text-sm leading-relaxed">{product.description}</p>
+      </Reveal>
+
+      {release && (
+        <Reveal class="mt-8 grid gap-3 sm:grid-cols-3">
+          <div class="panel px-4 py-3">
+            <p class="mono-label">Version</p>
+            <p class="mt-1 text-sm font-medium">v{release.version}</p>
+          </div>
+          <div class="panel px-4 py-3">
+            <p class="mono-label">License</p>
+            <p class="mt-1 text-sm font-medium">{release.license}</p>
+          </div>
+          <div class="panel min-w-0 px-4 py-3">
+            <p class="mono-label">Install</p>
+            <p class="mt-1 truncate font-mono text-xs" title={release.install}>
+              {release.install}
+            </p>
+          </div>
+        </Reveal>
+      )}
+
+      <Reveal class="mt-8">
+        <AssuranceRow
+          labels={[
+            "Independent by design",
+            "Your infrastructure, your keys",
+            "Open where it matters",
+          ]}
+        />
+      </Reveal>
+    </div>
+
+    <div class="hairline"></div>
+  </section>
+
+  <Section id="capabilities">
+    <SectionHeader id="capabilities-heading" eyebrow="What it does">
+      <Fragment slot="title">Capabilities</Fragment>
+      {product.positioning?.position && (
+        <Fragment slot="lede">{product.positioning.position}</Fragment>
+      )}
+    </SectionHeader>
+
+    <ul class="stagger mt-10 grid gap-4 sm:grid-cols-2">
+      {capabilities.map((capability) => (
+        <li>
+          <Reveal variant="card" class="card group relative flex h-full gap-3 overflow-hidden p-5">
+            <span
+              class="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
+              aria-hidden="true"
+            ></span>
+            <p class="text-sm leading-relaxed">{capability}</p>
+            <div class="card-glow" aria-hidden="true"></div>
+          </Reveal>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="install" band>
+    {release ? (
+      <>
+        <SectionHeader id="install-heading" eyebrow="Getting started">
+          <Fragment slot="title">Install</Fragment>
+          <Fragment slot="lede">{releaseLede}</Fragment>
+        </SectionHeader>
+
+        <Reveal class="card mx-auto mt-8 max-w-2xl overflow-hidden">
+          <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-2/40 px-4 py-2.5 sm:px-5">
+            <span class="font-mono text-11 text-gold-text">$ terminal</span>
+            <span class="muted font-mono text-2xs">verified {release.verified}</span>
+          </div>
+          <div class="px-4 py-5 sm:px-5">
+            <p class="font-mono text-sm sm:text-base">{release.install}</p>
+            <p class="muted mt-3 font-mono text-11">
+              {release.package ?? "source release"} · v{release.version} · {release.license}
+            </p>
+            {release.note && <p class="muted mt-3 text-xs leading-relaxed">{release.note}</p>}
+          </div>
+        </Reveal>
+      </>
+    ) : (
+      <>
+        <SectionHeader id="install-heading" eyebrow="Getting started">
+          <Fragment slot="title">How to install it</Fragment>
+        </SectionHeader>
+        <Reveal class="muted mx-auto mt-6 max-w-xl text-center text-sm leading-relaxed">
+          {product.name} has no public release yet. The repository below is where the work is
+          tracked.
+        </Reveal>
+      </>
+    )}
+  </Section>
+
+  <Section id="links">
+    <SectionHeader id="links-heading" eyebrow="Where to go">
+      <Fragment slot="title">Links</Fragment>
+    </SectionHeader>
+
+    <Reveal class="mx-auto mt-8 max-w-2xl">
+      <ul class="card flex flex-col gap-1 overflow-hidden p-2">
+        {uniqueLinks.map((link) => {
+          const external = isExternalHref(link.href);
+          return (
+            <li>
+              <a
+                href={link.href}
+                class="muted flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-gold-soft hover:text-gold-text"
+                target={external ? "_blank" : undefined}
+                rel={externalRel(link.href)}
+              >
+                {link.kind === "github" ? (
+                  <GitHubMark class="h-4 w-4 shrink-0" />
+                ) : (
+                  <Mark id={product.mark} class="h-4 w-4 shrink-0 text-gold" />
+                )}
+                <span class="font-medium">{link.label}</span>
+                <span class="muted min-w-0 truncate font-mono text-11">{link.href}</span>
+                {external && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </Reveal>
+  </Section>
+
+  <Section id="related" band>
+    <SectionHeader id="related-heading" eyebrow="Keep exploring" align="center">
+      <Fragment slot="title">More from the ecosystem.</Fragment>
+    </SectionHeader>
+
+    <div class="mt-10">
+      <ProductGrid items={related} columns={3} />
+    </div>
+
+    <Reveal class="mt-8 flex justify-center">
+      <a href="/products/" class="btn-quiet text-gold-text">
+        See every product
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+    </Reveal>
+  </Section>
+</BaseLayout>

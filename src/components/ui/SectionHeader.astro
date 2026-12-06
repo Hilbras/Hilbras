@@ -1,0 +1,35 @@
+---
+import Reveal from "./Reveal.astro";
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  align?: "left" | "center";
+  class?: string;
+  headingLevel?: "h1" | "h2";
+}
+
+const { id, eyebrow, align = "left", class: className = "", headingLevel = "h2" } = Astro.props;
+const Heading = headingLevel;
+---
+
+<div class:list={["max-w-2xl", align === "center" && "mx-auto text-center", className]}>
+  <Reveal>
+    <span class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      {eyebrow}
+    </span>
+  </Reveal>
+  <Reveal>
+    <Heading id={id} class="section-title mt-5 text-balance">
+      <slot name="title" />
+    </Heading>
+  </Reveal>
+  {Astro.slots.has("lede") && (
+    <Reveal>
+      <p class="muted mt-4 max-w-xl text-15 leading-relaxed">
+        <slot name="lede" />
+      </p>
+    </Reveal>
+  )}
+</div>

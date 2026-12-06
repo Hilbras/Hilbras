@@ -2,7 +2,7 @@ export const connectionStages = [
   {
     id: "foundation",
     label: "Foundation",
-    note: "Identity, access, and the audit trail everything else assumes.",
+    note: "The SDK and the interfaces every other product builds against.",
   },
   {
     id: "intelligence",
@@ -12,12 +12,7 @@ export const connectionStages = [
   {
     id: "application",
     label: "Application",
-    note: "Runtimes, automation, authoring, and storage.",
-  },
-  {
-    id: "environment",
-    label: "Environment",
-    note: "The tooling that inspects what the other bands produce.",
+    note: "Runtimes, agents, automation, and storage.",
   },
 ] as const;
 

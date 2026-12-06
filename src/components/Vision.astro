@@ -1,0 +1,27 @@
+---
+import { vision, visionCaveat } from "../data/site";
+import Reveal from "./ui/Reveal.astro";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+---
+
+<Section id="vision">
+  <SectionHeader id="vision-heading" eyebrow="Where this goes" align="center">
+    <Fragment slot="title">The ecosystem is the product.</Fragment>
+    <Fragment slot="lede">{vision.lede}</Fragment>
+  </SectionHeader>
+
+  <ol class="stagger mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+    {vision.stages.map((stage, index) => (
+      <Reveal as="li" variant="card" class="panel list-none p-4 sm:p-5">
+        <p class="mono-label text-gold-text">{String(index + 1).padStart(2, "0")}</p>
+        <h3 class="mt-3 text-sm font-semibold tracking-card">{stage.label}</h3>
+        <p class="muted mt-1.5 text-11 leading-relaxed">{stage.body}</p>
+      </Reveal>
+    ))}
+  </ol>
+
+  <Reveal class="muted mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed">
+    {visionCaveat}
+  </Reveal>
+</Section>
