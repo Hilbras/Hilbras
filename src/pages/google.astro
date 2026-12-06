@@ -1,0 +1,153 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Reveal from "../components/ui/Reveal.astro";
+import { buildLegalJsonLd } from "../lib/structured-data";
+
+const title = "Google sign-in";
+const description =
+  "How Hilbras uses Google sign-in: the name, email and profile picture requested, why they are needed, what is not accessed, and how to revoke access.";
+const path = "/google/";
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  image="/og.png"
+  jsonLd={buildLegalJsonLd(path, title, description)}
+>
+  <section
+    id="google-intro"
+    aria-labelledby="google-heading"
+    class="relative overflow-hidden border-b border-line/70"
+  >
+    <div aria-hidden="true" class="bg-glow absolute inset-x-0 top-0 h-[420px] opacity-60"></div>
+    <div aria-hidden="true" class="grid-wash absolute inset-x-0 top-0 h-[420px] opacity-30"></div>
+
+    <div class="shell relative py-14 sm:py-20">
+      <Reveal>
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>Google sign-in
+        </span>
+      </Reveal>
+      <Reveal>
+        <h1 id="google-heading" class="section-title mt-5">
+          How Hilbras uses Google sign-in.
+        </h1>
+      </Reveal>
+      <Reveal>
+        <p class="muted mt-4 max-w-2xl text-15 leading-relaxed">
+          This is the public homepage for the Google OAuth consent screen used by Hilbras apps. It
+          explains exactly what Google shares, why it is needed and what is not accessed.
+        </p>
+      </Reveal>
+      <Reveal>
+        <p class="mono-label mt-6">Last updated 7 December 2026</p>
+      </Reveal>
+    </div>
+
+    <div class="hairline"></div>
+  </section>
+
+  <section class="shell section-pad">
+    <article class="legal mx-auto max-w-3xl">
+      <h2>Which app this covers</h2>
+      <p>
+        Hilbras uses Google Sign-In to let you create and access your
+        <a href="/products/omnicloud/">OmniCloud</a> account. When you choose “Continue with Google”
+        in OmniCloud, Google asks for permission to share the basic account information described
+        below. You can decline; OmniCloud also supports passkeys, Google OIDC through its own
+        deployment settings, and an optional password.
+      </p>
+
+      <h2>What Google shares with us</h2>
+      <ul>
+        <li>Your name</li>
+        <li>Your email address and whether it is verified</li>
+        <li>Your profile picture</li>
+        <li>A stable Google account identifier</li>
+      </ul>
+      <p>
+        These come from the <code>openid</code>, <code>email</code> and <code>profile</code> scopes.
+        We do not receive your Google password.
+      </p>
+
+      <h2>Why we ask for it</h2>
+      <ul>
+        <li>To create an OmniCloud account for you on first sign-in.</li>
+        <li>To authenticate you on later visits without a separate password.</li>
+        <li>To display your name and avatar inside the drive.</li>
+        <li>To link Google to an existing OmniCloud account when the verified email matches.</li>
+      </ul>
+      <p>
+        We do not use this information for advertising, profiling or automated decisions, and we do
+        not sell it.
+      </p>
+
+      <h2>What we do not access</h2>
+      <p>
+        The current integration does not request Gmail, Google Drive, Calendar, Contacts or any
+        other Google service. It does not read your files, messages or contacts. If a future scope
+        is added, this page and the consent screen will be updated before that scope is requested.
+      </p>
+
+      <h2>Where the data is stored</h2>
+      <p>
+        OmniCloud is self-hosted. Account data created through Google sign-in is stored in the
+        OmniCloud instance you sign in to, under that instance operator's control. Google tokens are
+        kept server-side in that instance; they are never placed in the public website. The
+        <a href="/products/omnicloud/">OmniCloud product page</a> and its documentation describe the
+        deployment model.
+      </p>
+
+      <h2>Revoking access</h2>
+      <p>
+        You can remove Hilbras's access at any time from
+        <a
+          href="https://myaccount.google.com/permissions"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          Google Account permissions
+        </a>
+        . Removing access stops future sign-ins; it does not automatically delete an OmniCloud
+        account. To delete the account or ask questions, contact the operator of the OmniCloud
+        instance you use, or write to
+        <a href="mailto:support@hilbras.com">support@hilbras.com</a>.
+      </p>
+
+      <h2>Scopes at a glance</h2>
+      <ul>
+        <li>
+          <code>openid</code> — confirms your Google identity and returns a stable identifier.
+        </li>
+        <li>
+          <code>email</code> — returns your email address and whether it is verified.
+        </li>
+        <li>
+          <code>profile</code> — returns your name and profile picture.
+        </li>
+      </ul>
+
+      <h2>More information</h2>
+      <p>
+        Read the <a href="/privacy/">privacy policy</a> for how information is handled across the
+        Hilbras website, and the <a href="/terms/">terms of use</a> for the website itself. Product
+        software has its own licence and documentation.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about Google sign-in:
+        <a href="mailto:support@hilbras.com">support@hilbras.com</a>.
+      </p>
+    </article>
+
+    <div class="panel mx-auto mt-10 max-w-3xl px-5 py-4 text-sm">
+      <p class="muted">
+        This page is intended to be used as the app homepage in the Google OAuth consent screen:
+        <span class="font-mono text-11 text-text">https://www.hilbras.com/google/</span>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
