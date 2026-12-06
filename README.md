@@ -176,6 +176,11 @@ pnpm exec wrangler pages deploy dist --project-name hilbras-site
 Or connect the repository and use `dist` as the build output. `public/_headers` is copied into
 `dist/` and is applied by Cloudflare automatically.
 
+Vercel is supported too: `vercel.json` selects the Astro preset, `dist` as the output, the same
+CSP/security headers, immutable `_astro` caching and the Remembra redirect. The existing Vercel
+project was created as a Next.js project; set its Framework Preset to Astro (or redeploy with the
+`vercel.json` in place) before the first successful preview.
+
 For the included manual workflow, add these repository secrets and run **Actions → deploy**:
 
 - `CLOUDFLARE_API_TOKEN` — a token with Cloudflare Pages edit permission.
