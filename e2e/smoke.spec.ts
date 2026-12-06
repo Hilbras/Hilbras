@@ -143,6 +143,21 @@ test("privacy and terms pages are published and linked", async ({ page }) => {
   await expect(page.locator('footer a[href="/terms/"]')).toHaveCount(1);
 });
 
+test("Google sign-in page is public and linked from the footer", async ({ page }) => {
+  const response = await page.goto("/google/", { waitUntil: "networkidle" });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toContainText("Google sign-in");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://www.hilbras.com/google/",
+  );
+  await expect(page.locator("body")).toContainText("openid");
+  await expect(page.locator("body")).toContainText("profile");
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator('footer a[href="/google/"]')).toHaveCount(1);
+});
+
 test("unknown routes return the 404 page", async ({ page }) => {
   const response = await page.goto("/not-a-product/", { waitUntil: "networkidle" });
   expect(response?.status()).toBe(404);

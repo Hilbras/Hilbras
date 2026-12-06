@@ -54,6 +54,7 @@ src/
     products/[slug].astro
     privacy.astro
     terms.astro
+    google.astro
     404.astro
   scripts/               theme/nav/reveal (ui.ts) and particles.ts
   styles/globals.css

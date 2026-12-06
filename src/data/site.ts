@@ -164,6 +164,7 @@ export const footerGroups: ReadonlyArray<{ title: string; links: readonly NavLin
       { href: "/#about", label: "About" },
       { href: "/#philosophy", label: "Philosophy" },
       { href: "/#vision", label: "Vision" },
+      { href: "/google/", label: "Google sign-in" },
     ],
   },
   {
