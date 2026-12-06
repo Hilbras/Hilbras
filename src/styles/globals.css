@@ -547,6 +547,68 @@ main > section:nth-of-type(n + 3) {
     text-transform: uppercase;
   }
 
+  .legal {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .legal > :first-child {
+    margin-top: 0;
+  }
+
+  .legal h2 {
+    margin-top: 2.5rem;
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .legal h3 {
+    margin-top: 1.75rem;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .legal p,
+  .legal ul,
+  .legal ol {
+    margin-top: 0.85rem;
+  }
+
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .legal li + li {
+    margin-top: 0.35rem;
+  }
+
+  .legal a {
+    color: var(--gold-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .legal a:hover {
+    opacity: 0.75;
+  }
+
+  .legal code {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+  }
+
+  .legal strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
   .footer-link {
     color: var(--muted);
     transition: color 150ms ease;

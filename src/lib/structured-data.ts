@@ -96,6 +96,35 @@ function breadcrumb(items: ReadonlyArray<{ name: string; path: string }>): Recor
   };
 }
 
+export function buildLegalJsonLd(
+  path: string,
+  name: string,
+  description: string,
+): Record<string, unknown> {
+  const url = absolute(path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationNode(),
+      websiteNode(),
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `${name} — Hilbras`,
+        description,
+        isPartOf: { "@id": websiteId },
+        about: { "@id": organizationId },
+        dateModified: site.lastModified,
+      },
+      breadcrumb([
+        { name: "Home", path: "/" },
+        { name, path },
+      ]),
+    ],
+  };
+}
+
 export function buildHomeJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
