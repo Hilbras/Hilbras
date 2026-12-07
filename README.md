@@ -18,8 +18,8 @@ particle field.
 - **Tailwind CSS 4** — design tokens in `src/styles/globals.css`.
 - **TypeScript** — strict; content is typed and validated with Zod at build time.
 - **Vanilla TypeScript** — theme, navigation, reveal and the particle field. No React runtime.
-- **Cloudflare Pages / Workers static assets** — any static host works; `_headers` and
-  `wrangler.toml` are included for Cloudflare.
+- **Vercel** — static output; `vercel.json` is the single source for headers, redirects and caching.
+  The archived Cloudflare path lives in `ops/cloudflare/` and is not production.
 
 ## Commands
 
@@ -35,7 +35,9 @@ pnpm format:check     # Prettier check (CI)
 pnpm test             # Vitest content tests
 pnpm test:e2e         # Playwright smoke, responsive and axe tests
 pnpm links            # internal link check over dist/
+pnpm headers          # security-header contract
 pnpm lighthouse:ci    # Lighthouse budgets over dist/
+pnpm seo              # HTML/SEO contract over dist/
 ```
 
 Node 26 and pnpm 12.5.1 are pinned by `.nvmrc` and `package.json`.
@@ -45,6 +47,8 @@ Node 26 and pnpm 12.5.1 are pinned by `.nvmrc` and `package.json`.
 ```text
 src/
   components/            home sections and UI primitives (.astro)
+  content/legal/*.md     privacy, terms and Google sign-in copy
+  content.config.ts      Content Collection schemas (Zod)
   data/                  site copy, areas, products, stages, marks, logos
   layouts/BaseLayout.astro
   lib/structured-data.ts JSON-LD graph builders
@@ -59,14 +63,16 @@ src/
   scripts/               theme/nav/reveal (ui.ts) and particles.ts
   styles/globals.css
 public/
-  _headers               CSP, HSTS, cache policy (Cloudflare)
   robots.txt
   .well-known/security.txt
   site.webmanifest
-  fonts/ logos/ og/ icons/
-e2e/                     Playwright smoke, responsive, axe and screenshots
+  fonts/ logos/ og/ icons/ oauth/
+e2e/                     Playwright smoke, responsive, axe and design snapshots
+ops/cloudflare/          archived Cloudflare path, not production
 scripts/check-links.mjs  internal link checker
-PLAN.md                  rebuild plan and acceptance criteria
+scripts/check-headers.mjs security-header contract
+PLAN.md                  original rebuild plan and acceptance criteria
+REBUILD-PLAN.md          advanced rebuild, security and operations plan
 ```
 
 ## Content
@@ -97,6 +103,11 @@ The five products map to three areas and three connection stages:
 Counts, number words and the "areas overlap" sentence are derived from the data. Do not hand-write
 them in components.
 
+Legal copy lives in `src/content/legal/*.md` and is validated by `src/content.config.ts` with Zod.
+Edit the Markdown, not the page shell; the pages render `<Content />` inside the existing layout.
+Product metadata and marketing copy stay in `src/data/areas.ts` because they are structured,
+cross-referenced data already validated with Zod — not long-form prose.
+
 ### Current releases
 
 | Product     | Release | Install                                     |
@@ -113,8 +124,8 @@ Docker install instead of an npm package.
 
 Brand logos come from the projects themselves: OmniCode, OmniHilbras and OmniCloud ship SVG marks,
 now used in product cards, navigation and product headers. The SDK and Remembra repositories do not
-ship an SVG mark, so those two products use the site's geometric product mark. The old `/products/remembera/` URL 301-redirects to `/products/remembra/`
-through `public/_redirects`.
+ship an SVG mark, so those two products use the site's geometric product mark. The old
+`/products/remembera/` URL permanently redirects to `/products/remembra/` through `vercel.json`.
 
 ### Add or update a product
 
@@ -138,59 +149,83 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 - Static HTML; 5–7 KB of JavaScript for theme/nav/reveal. The particle field is loaded after the
   page is idle on wider screens, skipped on phones, and skipped for reduced motion.
 - Fonts: two self-hosted Geist subsets, preloaded. No third-party font or analytics requests.
-- Hashed assets are immutable; HTML is edge-cached with stale-while-revalidate.
+- Hashed assets are immutable; HTML is served with host revalidation. If edge HTML caching is
+  wanted, set `Cache-Control` for HTML in `vercel.json` and keep `/_astro/(.*)` immutable.
 - Native Speculation Rules prefetch and prerender product links.
-- Single Lighthouse 13 runs on the home page have scored 99-100 with LCP near 1.0 s. The CI gate
-  takes the median of three runs per page because a shared runner adds noise. Final clean medians:
+- Lighthouse 13 medians of three runs per page on 8 December 2026. The CI gate takes the median
+  because a shared runner adds noise. Current clean medians:
 
-  | Page        | Perf | A11y | Best practices | SEO | LCP    | TBT    |
-  | ----------- | ---- | ---- | -------------- | --- | ------ | ------ |
-  | Home        | 95   | 100  | 100            | 100 | 1.45 s | 270 ms |
-  | Products    | 100  | 100  | 100            | 100 | 1.33 s | 42 ms  |
-  | OmniCloud   | 99   | 100  | 100            | 100 | 1.16 s | 114 ms |
-  | OmniCode    | 92   | 100  | 100            | 100 | 1.07 s | 355 ms |
-  | OmniHilbras | 99   | 100  | 100            | 100 | 1.45 s | 86 ms  |
-  | Remembra    | 93   | 100  | 100            | 100 | 1.17 s | 268 ms |
-  | SDK         | 98   | 100  | 100            | 100 | 1.71 s | 94 ms  |
+  | Page        | Perf | A11y | Best practices | SEO | LCP     | TBT    |
+  | ----------- | ---- | ---- | -------------- | --- | ------- | ------ |
+  | Home        | 99   | 100  | 100            | 100 | 1.016 s | 112 ms |
+  | Products    | 100  | 100  | 100            | 100 | 0.996 s | 4 ms   |
+  | OmniCloud   | 100  | 100  | 100            | 100 | 1.010 s | 0 ms   |
+  | OmniCode    | 100  | 100  | 100            | 100 | 0.996 s | 2 ms   |
+  | OmniHilbras | 100  | 100  | 100            | 100 | 0.989 s | 2 ms   |
+  | Remembra    | 99   | 100  | 100            | 100 | 1.069 s | 125 ms |
+  | SDK         | 99   | 100  | 100            | 100 | 1.036 s | 109 ms |
+  | Google      | 100  | 100  | 100            | 100 | 0.995 s | 0 ms   |
+  | Privacy     | 100  | 100  | 100            | 100 | 1.018 s | 0 ms   |
+  | Terms       | 100  | 100  | 100            | 100 | 0.983 s | 0 ms   |
 
   The gate fails below 90 performance, 1.8 s LCP, 400 ms TBT, or 0.05 CLS, and below 100 for
-  accessibility, best practices and SEO. CLS is 0 on every page.
+  accessibility, best practices and SEO. CLS is 0 on every page. If Lighthouse cannot find Chrome
+  locally, set `CHROME_PATH` to a Chromium binary.
 
 ## Security
 
-- TLS 1.3 + HSTS preload (configure DNS and subdomains before enabling preload).
-- Strict CSP: `script-src 'self'`, `style-src 'self'`, no inline executable scripts or styles.
-- No cookies, no third-party scripts, no client-side secrets.
-- `security.txt`, `nosniff`, `DENY` framing, referrer and permissions policy.
-- Dependencies are pinned; CI uses a frozen lockfile and least-privilege `contents: read`.
+- TLS 1.3, HSTS `max-age=63072000` owned in `vercel.json`. Add `includeSubDomains; preload` only
+  after every subdomain is HTTPS and the domain has been submitted at hstspreload.org.
+- Strict CSP: `script-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'none'`,
+  `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts or styles.
+- No cookies, no third-party scripts, no client analytics, no client-side secrets.
+- `security.txt`, `nosniff`, `DENY` framing, referrer and permissions policy, COOP/CORP.
+- Dependencies are pinned; CI uses a frozen lockfile, least-privilege `contents: read`, and runs
+  `pnpm headers` so the security-header contract cannot silently regress.
+- `security.yml` runs gitleaks over the full history, CodeQL, `pnpm audit`, a CycloneDX SBOM and a
+  weekly ZAP passive baseline. Dependabot opens monthly dependency and action updates.
+- Report a vulnerability privately as described in [SECURITY.md](SECURITY.md); never open a public
+  issue for a suspected vulnerability.
 
 If you add a contact form later, use a Worker + Turnstile + Resend rather than adding a database.
-Private pages should go behind Cloudflare Access; the site itself has no backend.
+Private pages belong behind the host's access control (Vercel Authentication) or a separate app;
+the site itself has no backend.
 
 ## Deploy
 
-Cloudflare Pages/Workers:
+Production is **Vercel**, linked to `main`. `vercel.json` is the single source for the Astro preset,
+`dist` output, security headers, immutable `_astro` caching and the Remembra redirects. Pull
+requests get preview deployments; production deploys only from `main`.
 
-```bash
-pnpm build
-pnpm exec wrangler pages deploy dist --project-name hilbras-site
-```
+The old Cloudflare Pages path is archived under `ops/cloudflare/` and is not production. Do not run
+two hosts against `www.hilbras.com`; it creates header, cache and rollback drift.
 
-Or connect the repository and use `dist` as the build output. `public/_headers` is copied into
-`dist/` and is applied by Cloudflare automatically.
+### Rollback
 
-Vercel is supported too: `vercel.json` selects the Astro preset, `dist` as the output, the same
-CSP/security headers, immutable `_astro` caching and the Remembra redirect. The existing Vercel
-project was created as a Next.js project; set its Framework Preset to Astro (or redeploy with the
-`vercel.json` in place) before the first successful preview.
+1. Vercel → Project → Deployments → select the last known-good production deployment.
+2. **Promote to Production** (or `vercel rollback <deployment-url>`).
+3. Verify:
+   - `curl -fsS https://www.hilbras.com/ | grep -q "Build. Connect. Create."`
+   - `curl -fsS https://www.hilbras.com/google/ | grep -q "Google sign-in"`
+4. Record the deployment URL and time in the incident notes.
 
-For the included manual workflow, add these repository secrets and run **Actions → deploy**:
+There are no database migrations, so a static rollback is immediate. Test this path once before
+launch and quarterly afterwards.
 
-- `CLOUDFLARE_API_TOKEN` — a token with Cloudflare Pages edit permission.
-- `CLOUDFLARE_ACCOUNT_ID` — the account that owns the Pages project.
+### Monitoring and SLO
 
-The workflow checks, tests, builds and link-checks before deploying, and only runs when triggered
-manually.
+- External uptime monitor for `/` and `/google/`, two regions, 60-second interval, alerting to
+  email **and** phone. `.github/workflows/uptime.yml` is the repo-side audit trail, not a pager.
+- Vercel deployment notifications for failed builds and failed promotions.
+- TLS expiry alert at 14 days; certificate renewal is host-managed.
+- SLO: 99.9% availability for `/` and `/google/` over 30 days (about 43 minutes of error budget).
+- Optional log drain with 30-day retention for incident review. No client analytics.
+
+### Incident runbook
+
+Acknowledge → check the status page and host → roll back if the incident started with a deploy →
+verify `/` and `/google/` → write a short post-mortem within 48 hours. Escalate platform incidents
+to Vercel support; keep the last 10 production deployments available.
 
 ## Verification
 
@@ -205,3 +240,12 @@ manually.
 - axe (WCAG 2 A/AA) with no serious or critical violations,
 - no horizontal overflow at 320/375/768/1440 px in both themes,
 - screenshots under `test-results/`.
+
+`e2e/design.spec.ts` adds design regression: full-page snapshots of the home page at 320/375/768/1440
+px in both themes, every product page, the products index, 404, privacy, terms and Google sign-in at
+mobile and desktop, with a 1% pixel tolerance. The decorative particle canvas is excluded because
+its positions are random.
+
+`pnpm headers` asserts the security-header contract in `vercel.json`: HSTS, CSP directives, framing,
+referrer and permissions policy, COOP/CORP, immutable `_astro` caching, the Remembra redirects and
+that the archived Cloudflare path has not leaked back into production.
