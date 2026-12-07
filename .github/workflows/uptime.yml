@@ -1,0 +1,52 @@
+name: uptime
+
+# Server-side availability probe. This is intentionally not client analytics:
+# the privacy policy promises no cookies and no third-party scripts.
+# Pair this with an external monitor that can page a human; GitHub schedules
+# are best-effort and notifications are email-based.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Home responds with expected content
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS --max-time 15 https://www.hilbras.com/)"
+          grep -q "Build. Connect. Create." <<<"$body"
+
+      - name: OAuth homepage responds
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS --max-time 15 https://www.hilbras.com/google/)"
+          grep -q "Google sign-in" <<<"$body"
+
+      - name: Security headers present
+        run: |
+          set -euo pipefail
+          headers="$(curl -sSI --max-time 15 https://www.hilbras.com/)"
+          grep -qi '^content-security-policy:' <<<"$headers"
+          grep -qi '^strict-transport-security:' <<<"$headers"
+
+      - name: Certificate valid for more than 14 days
+        run: |
+          set -euo pipefail
+          end="$(echo | openssl s_client -servername www.hilbras.com -connect www.hilbras.com:443 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)"
+          expiry="$(date -d "$end" +%s)"
+          now="$(date +%s)"
+          test $(( (expiry - now) / 86400 )) -gt 14
