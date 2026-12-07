@@ -3,7 +3,7 @@
 **Target:** `https://www.hilbras.com/`
 **Scan:** OWASP ZAP baseline (passive), weekly via `.github/workflows/security.yml`
 **Last run:** 8 December 2026, GitHub Actions run
-[47943821826](https://github.com/Hilbras/Hilbras/actions/runs/47943821826)
+[47947294391](https://github.com/Hilbras/Hilbras/actions/runs/47947294391) (post-COEP re-run)
 **Artifact:** `zap-baseline-report` (HTML, JSON, Markdown)
 
 ## Summary
@@ -12,8 +12,11 @@
 | ------------- | ----- | ------------------------- |
 | High          | 0     | —                         |
 | Medium        | 1     | Accepted, rationale below |
-| Low           | 1     | Fixed                     |
+| Low           | 0     | Fixed and re-scanned      |
 | Informational | 4     | No action                 |
+
+The COEP re-run cleared the Low finding. The Medium is accepted and the four informational findings
+remain; no High findings were observed in either run.
 
 ## Findings
 

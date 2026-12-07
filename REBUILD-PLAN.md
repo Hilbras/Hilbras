@@ -39,7 +39,7 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Merge to `main` and production deploy verified: `/`, `/google/`, `/oauth/*.png` 200, CSP hash live, 404 and redirects correct.
 - [x] Vercel Production Branch confirmed by behaviour: main-only changes appeared on `www.hilbras.com` after merge.
 - [x] Uptime workflow fixed and dispatched successfully on `main`.
-- [x] First ZAP baseline run: 0 High, 1 Medium accepted, 1 Low fixed.
+- [x] First ZAP baseline run and post-COEP re-run: 0 High, 1 Medium accepted, 0 Low.
 - [ ] Rollback drill — blocked: no Vercel token or dashboard session in this environment; runbook is in `README.md`.
 - [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC, HSTS preload — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
 - [ ] External uptime monitor/status page with phone paging — blocked on provider account; repo probe is `.github/workflows/uptime.yml`.
