@@ -221,6 +221,7 @@ launch and quarterly afterwards.
 - TLS expiry alert at 14 days; certificate renewal is host-managed.
 - SLO: 99.9% availability for `/` and `/google/` over 30 days (about 43 minutes of error budget).
 - Optional log drain with 30-day retention for incident review. No client analytics.
+- DNS, email, CAA, DNSSEC and HSTS-preload audit with exact remediation: [`ops/DNS.md`](ops/DNS.md).
 
 ### Incident runbook
 
