@@ -28,6 +28,7 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 2 — HSTS, tighter CSP (`base-uri 'none'`, `form-action 'none'`), expanded permissions policy.
 - [x] Phase 2 — `pnpm headers` contract in CI.
 - [x] Phase 2 — gitleaks (full history), CodeQL, `pnpm audit`, CycloneDX SBOM, weekly ZAP baseline workflows.
+- [x] Phase 2 — Dependabot, `SECURITY.md`, and GitHub Actions pinned by commit SHA.
 - [x] Phase 2 — uptime workflow, rollback runbook, monitoring/SLO/incident runbook in `README.md`.
 - [x] OAuth branding assets tracked under `public/oauth/`.
 - [ ] Merge to `main` / set Vercel Production Branch — requires the production change.

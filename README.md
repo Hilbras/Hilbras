@@ -176,7 +176,9 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 - Dependencies are pinned; CI uses a frozen lockfile, least-privilege `contents: read`, and runs
   `pnpm headers` so the security-header contract cannot silently regress.
 - `security.yml` runs gitleaks over the full history, CodeQL, `pnpm audit`, a CycloneDX SBOM and a
-  weekly ZAP passive baseline.
+  weekly ZAP passive baseline. Dependabot opens monthly dependency and action updates.
+- Report a vulnerability privately as described in [SECURITY.md](SECURITY.md); never open a public
+  issue for a suspected vulnerability.
 
 If you add a contact form later, use a Worker + Turnstile + Resend rather than adding a database.
 Private pages belong behind the host's access control (Vercel Authentication) or a separate app;
