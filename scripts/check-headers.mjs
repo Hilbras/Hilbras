@@ -42,6 +42,7 @@ requireHeader("Referrer-Policy", /^strict-origin-when-cross-origin$/i, "referrer
 requireHeader("Permissions-Policy", /camera=\(\)/, "device permissions");
 requireHeader("Cross-Origin-Opener-Policy", /^same-origin$/i, "window isolation");
 requireHeader("Cross-Origin-Resource-Policy", /^same-origin$/i, "resource isolation");
+requireHeader("Cross-Origin-Embedder-Policy", /^require-corp$/i, "cross-origin isolation");
 
 const csp = requireHeader("Content-Security-Policy", /default-src/, "CSP");
 const requiredDirectives = [
