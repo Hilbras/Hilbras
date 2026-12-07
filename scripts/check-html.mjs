@@ -1,9 +1,26 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 const root = "dist";
 const failures = [];
 const pages = [];
+
+const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+const rootBlock = (vercel.headers ?? []).find((block) => block.source === "/(.*)");
+const csp =
+  (rootBlock?.headers ?? []).find(
+    (header) => header.key.toLowerCase() === "content-security-policy",
+  )?.value ?? "";
+const scriptSrc =
+  csp
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("script-src")) ?? "";
+const cspHashes = [...scriptSrc.matchAll(/'sha256-([^']+)'/g)].map((match) => match[1]);
+if (cspHashes.length === 0) {
+  fail("vercel.json", "CSP has no sha256 hash for the inline Speculation Rules");
+}
 
 function walk(directory) {
   for (const entry of readdirSync(directory)) {
@@ -71,6 +88,16 @@ for (const file of pages.sort()) {
     if (/\ssrc="/.test(attributes)) continue;
     if (/type="(application\/ld\+json|speculationrules)"/.test(attributes)) continue;
     fail(page, "executable inline script is blocked by the CSP");
+  }
+
+  const speculation = html.match(/<script type="speculationrules">([\s\S]*?)<\/script>/);
+  if (!speculation) {
+    fail(page, "missing inline Speculation Rules");
+  } else {
+    const digest = createHash("sha256").update(speculation[1]).digest("base64");
+    if (!cspHashes.includes(digest)) {
+      fail(page, `Speculation Rules hash sha256-${digest} is not allowed by the CSP`);
+    }
   }
 
   const ogImage = html.match(/property="og:image" content="([^"]+)"/)?.[1];

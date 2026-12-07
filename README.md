@@ -176,8 +176,9 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 
 - TLS 1.3, HSTS `max-age=63072000` owned in `vercel.json`. Add `includeSubDomains; preload` only
   after every subdomain is HTTPS and the domain has been submitted at hstspreload.org.
-- Strict CSP: `script-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'none'`,
-  `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts or styles.
+- Strict CSP: `script-src 'self' 'sha256-…'`, `style-src 'self'`, `object-src 'none'`,
+  `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts
+  or styles. The single hash allows only the inline Speculation Rules; `pnpm seo` recomputes it.
 - No cookies, no third-party scripts, no client analytics, no client-side secrets.
 - `security.txt`, `nosniff`, `DENY` framing, referrer and permissions policy, COOP/CORP.
 - Dependencies are pinned; CI uses a frozen lockfile, least-privilege `contents: read`, and runs

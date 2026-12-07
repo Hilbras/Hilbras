@@ -26,6 +26,8 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 0 — design baseline at 320/375/768/1440 in both themes, plus product and legal page snapshots.
 - [x] Phase 2 — `vercel.json` is the single header source; Cloudflare path archived under `ops/cloudflare/`.
 - [x] Phase 2 — HSTS, tighter CSP (`base-uri 'none'`, `form-action 'none'`), expanded permissions policy.
+- [x] Phase 2 — CSP sha256 hash for the inline Speculation Rules; `pnpm seo` recomputes it so it cannot drift.
+      This fixed a live production CSP violation that blocked prefetch/prerender on every page.
 - [x] Phase 2 — `pnpm headers` contract in CI.
 - [x] Phase 2 — gitleaks (full history), CodeQL, `pnpm audit`, CycloneDX SBOM, weekly ZAP baseline workflows.
 - [x] Phase 2 — Dependabot, `SECURITY.md`, and GitHub Actions pinned by commit SHA.
