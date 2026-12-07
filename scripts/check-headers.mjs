@@ -63,6 +63,9 @@ for (const directive of requiredDirectives) {
 }
 if (/unsafe-inline|unsafe-eval/.test(csp)) fail("CSP allows unsafe-inline or unsafe-eval");
 if (csp.includes("*")) fail("CSP contains a wildcard source");
+if (!/script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(csp)) {
+  fail("CSP must allow the inline Speculation Rules with a sha256 hash");
+}
 
 const astroBlock = (config.headers ?? []).find((block) => block.source === "/_astro/(.*)");
 const astroCache = (astroBlock?.headers ?? []).find(
