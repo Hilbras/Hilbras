@@ -180,7 +180,8 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
   `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts
   or styles. The single hash allows only the inline Speculation Rules; `pnpm seo` recomputes it.
 - No cookies, no third-party scripts, no client analytics, no client-side secrets.
-- `security.txt`, `nosniff`, `DENY` framing, referrer and permissions policy, COOP/CORP.
+- `security.txt`, `nosniff`, `DENY` framing, referrer and permissions policy, COOP/CORP/COEP.
+- Latest passive ZAP baseline and accepted findings: [`ops/SECURITY-BASELINE.md`](ops/SECURITY-BASELINE.md).
 - Dependencies are pinned; CI uses a frozen lockfile, least-privilege `contents: read`, and runs
   `pnpm headers` so the security-header contract cannot silently regress.
 - `security.yml` runs gitleaks over the full history, CodeQL, `pnpm audit`, a CycloneDX SBOM and a

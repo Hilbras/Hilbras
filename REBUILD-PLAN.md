@@ -21,7 +21,7 @@ What the site actually needs is a **full re-platforming pass**, not a UI rewrite
 
 Estimated effort: **10–15 working days** for one senior frontend/infra engineer. Hosting cost stays roughly **$0–20/month**; uptime monitoring and status page can start free.
 
-### Implementation progress (branch `rebuild/foundation`)
+### Implementation progress (merged to `main`)
 
 - [x] Phase 0 — design baseline at 320/375/768/1440 in both themes, plus product and legal page snapshots.
 - [x] Phase 2 — `vercel.json` is the single header source; Cloudflare path archived under `ops/cloudflare/`.
@@ -32,14 +32,20 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 2 — gitleaks (full history), CodeQL, `pnpm audit`, CycloneDX SBOM, weekly ZAP baseline workflows.
 - [x] Phase 2 — Dependabot, `SECURITY.md`, and GitHub Actions pinned by commit SHA.
 - [x] Phase 2 — uptime workflow, rollback runbook, monitoring/SLO/incident runbook in `README.md`.
+- [x] Phase 2 — COEP `require-corp`; ZAP baseline re-run tracked in `ops/SECURITY-BASELINE.md` (0 High).
 - [x] OAuth branding assets tracked under `public/oauth/`.
 - [x] Phase 1 — legal pages migrated to `src/content/legal/*.md` with a Zod schema; design snapshots verified.
 - [x] Phase 1 — product metadata intentionally stays in `src/data/areas.ts`: it is structured, cross-referenced and already Zod-validated, not long-form prose.
-- [ ] Merge to `main` / set Vercel Production Branch — requires the production change.
-- [ ] External monitor, status page, DNS/DNSSEC/CAA, SPF/DKIM/DMARC, HSTS `includeSubDomains`/preload.
-- [ ] First weekly ZAP run, first rollback drill, first SLO review.
+- [x] Merge to `main` and production deploy verified: `/`, `/google/`, `/oauth/*.png` 200, CSP hash live, 404 and redirects correct.
+- [x] Vercel Production Branch confirmed by behaviour: main-only changes appeared on `www.hilbras.com` after merge.
+- [x] Uptime workflow fixed and dispatched successfully on `main`.
+- [x] First ZAP baseline run: 0 High, 1 Medium accepted, 1 Low fixed.
+- [ ] Rollback drill — blocked: no Vercel token or dashboard session in this environment; runbook is in `README.md`.
+- [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC, HSTS preload — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
+- [ ] External uptime monitor/status page with phone paging — blocked on provider account; repo probe is `.github/workflows/uptime.yml`.
+- [ ] HSTS `includeSubDomains`/preload — blocked: `omnistudio.hilbras.com` does not answer over HTTPS.
 
-PR: [#4](https://github.com/Hilbras/Hilbras/pull/4).
+PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12).
 
 ---
 
