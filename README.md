@@ -105,7 +105,8 @@ them in components.
 
 Legal copy lives in `src/content/legal/*.md` and is validated by `src/content.config.ts` with Zod.
 Edit the Markdown, not the page shell; the pages render `<Content />` inside the existing layout.
-Product marketing copy still lives in `src/data/areas.ts` until the product migration is completed.
+Product metadata and marketing copy stay in `src/data/areas.ts` because they are structured,
+cross-referenced data already validated with Zod — not long-form prose.
 
 ### Current releases
 
@@ -241,8 +242,9 @@ to Vercel support; keep the last 10 production deployments available.
 - screenshots under `test-results/`.
 
 `e2e/design.spec.ts` adds design regression: full-page snapshots of the home page at 320/375/768/1440
-px in both themes and the OmniCloud page at mobile and desktop, with a 1% pixel tolerance. The
-decorative particle canvas is excluded because its positions are random.
+px in both themes, every product page, the products index, 404, privacy, terms and Google sign-in at
+mobile and desktop, with a 1% pixel tolerance. The decorative particle canvas is excluded because
+its positions are random.
 
 `pnpm headers` asserts the security-header contract in `vercel.json`: HSTS, CSP directives, framing,
 referrer and permissions policy, COOP/CORP, immutable `_astro` caching, the Remembra redirects and

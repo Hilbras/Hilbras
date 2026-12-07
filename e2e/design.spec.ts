@@ -50,20 +50,45 @@ for (const width of widths) {
   }
 }
 
-for (const [width, theme] of [
-  [375, "light"],
-  [1440, "dark"],
-] as const) {
-  test(`product page ${width}px ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await prepare(page, theme, "/products/omnicloud/");
-    await expect(page).toHaveScreenshot(`product-${width}-${theme}.png`, {
-      fullPage: true,
-      animations: "disabled",
-      caret: "hide",
-      maxDiffPixelRatio: 0.01,
+const productIds = ["sdk", "omnihilbras", "remembra", "omnicode", "omnicloud"] as const;
+
+for (const product of productIds) {
+  for (const [width, theme] of [
+    [375, "light"],
+    [1440, "dark"],
+  ] as const) {
+    test(`product ${product} ${width}px ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await prepare(page, theme, `/products/${product}/`);
+      await expect(page).toHaveScreenshot(`product-${product}-${width}-${theme}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+        maxDiffPixelRatio: 0.01,
+      });
     });
-  });
+  }
+}
+
+for (const [path, name] of [
+  ["/products/", "products"],
+  ["/not-a-product/", "404"],
+] as const) {
+  for (const [width, theme] of [
+    [375, "light"],
+    [1440, "dark"],
+  ] as const) {
+    test(`${name} page ${width}px ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await prepare(page, theme, path);
+      await expect(page).toHaveScreenshot(`${name}-${width}-${theme}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+        maxDiffPixelRatio: 0.01,
+      });
+    });
+  }
 }
 
 for (const [path, name] of [

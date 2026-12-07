@@ -32,8 +32,8 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 2 — uptime workflow, rollback runbook, monitoring/SLO/incident runbook in `README.md`.
 - [x] OAuth branding assets tracked under `public/oauth/`.
 - [x] Phase 1 — legal pages migrated to `src/content/legal/*.md` with a Zod schema; design snapshots verified.
+- [x] Phase 1 — product metadata intentionally stays in `src/data/areas.ts`: it is structured, cross-referenced and already Zod-validated, not long-form prose.
 - [ ] Merge to `main` / set Vercel Production Branch — requires the production change.
-- [ ] Phase 1 — product marketing copy migrated from `src/data/areas.ts`.
 - [ ] External monitor, status page, DNS/DNSSEC/CAA, SPF/DKIM/DMARC, HSTS `includeSubDomains`/preload.
 - [ ] First weekly ZAP run, first rollback drill, first SLO review.
 
