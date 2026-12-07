@@ -12,12 +12,12 @@ import { expect, test } from "@playwright/test";
  */
 const widths = [320, 375, 768, 1440] as const;
 
-async function prepare(page: import("@playwright/test").Page, theme: "light" | "dark") {
+async function prepare(page: import("@playwright/test").Page, theme: "light" | "dark", path = "/") {
   await page.addInitScript((value) => {
     localStorage.setItem("hilbras-theme", value);
   }, theme);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto(path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
 
   // Random particle positions cannot be compared; the canvas is decorative.
@@ -56,20 +56,7 @@ for (const [width, theme] of [
 ] as const) {
   test(`product page ${width}px ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript((value) => localStorage.setItem("hilbras-theme", value), theme);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/products/omnicloud/", { waitUntil: "networkidle" });
-    await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: "#particle-canvas { display: none !important; }" });
-    await page.evaluate(async () => {
-      const step = 600;
-      for (let y = 0; y < document.body.scrollHeight; y += step) {
-        window.scrollTo(0, y);
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      }
-      window.scrollTo(0, 0);
-    });
-    await page.waitForTimeout(120);
+    await prepare(page, theme, "/products/omnicloud/");
     await expect(page).toHaveScreenshot(`product-${width}-${theme}.png`, {
       fullPage: true,
       animations: "disabled",
@@ -77,4 +64,26 @@ for (const [width, theme] of [
       maxDiffPixelRatio: 0.01,
     });
   });
+}
+
+for (const [path, name] of [
+  ["/privacy/", "privacy"],
+  ["/terms/", "terms"],
+  ["/google/", "google"],
+] as const) {
+  for (const [width, theme] of [
+    [375, "light"],
+    [1440, "dark"],
+  ] as const) {
+    test(`${name} page ${width}px ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await prepare(page, theme, path);
+      await expect(page).toHaveScreenshot(`${name}-${width}-${theme}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+        maxDiffPixelRatio: 0.01,
+      });
+    });
+  }
 }

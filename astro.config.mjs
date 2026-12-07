@@ -17,6 +17,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  markdown: {
+    // Keep the legal copy exactly as written; do not silently convert
+    // straight apostrophes to typographic quotes.
+    smartypants: false,
+  },
   build: {
     inlineStylesheets: "never",
   },

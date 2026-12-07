@@ -47,6 +47,8 @@ Node 26 and pnpm 12.5.1 are pinned by `.nvmrc` and `package.json`.
 ```text
 src/
   components/            home sections and UI primitives (.astro)
+  content/legal/*.md     privacy, terms and Google sign-in copy
+  content.config.ts      Content Collection schemas (Zod)
   data/                  site copy, areas, products, stages, marks, logos
   layouts/BaseLayout.astro
   lib/structured-data.ts JSON-LD graph builders
@@ -100,6 +102,10 @@ The five products map to three areas and three connection stages:
 
 Counts, number words and the "areas overlap" sentence are derived from the data. Do not hand-write
 them in components.
+
+Legal copy lives in `src/content/legal/*.md` and is validated by `src/content.config.ts` with Zod.
+Edit the Markdown, not the page shell; the pages render `<Content />` inside the existing layout.
+Product marketing copy still lives in `src/data/areas.ts` until the product migration is completed.
 
 ### Current releases
 

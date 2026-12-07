@@ -23,7 +23,7 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 
 ### Implementation progress (branch `rebuild/foundation`)
 
-- [x] Phase 0 — design baseline at 320/375/768/1440 in both themes, plus product page snapshots.
+- [x] Phase 0 — design baseline at 320/375/768/1440 in both themes, plus product and legal page snapshots.
 - [x] Phase 2 — `vercel.json` is the single header source; Cloudflare path archived under `ops/cloudflare/`.
 - [x] Phase 2 — HSTS, tighter CSP (`base-uri 'none'`, `form-action 'none'`), expanded permissions policy.
 - [x] Phase 2 — `pnpm headers` contract in CI.
@@ -31,10 +31,13 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 2 — Dependabot, `SECURITY.md`, and GitHub Actions pinned by commit SHA.
 - [x] Phase 2 — uptime workflow, rollback runbook, monitoring/SLO/incident runbook in `README.md`.
 - [x] OAuth branding assets tracked under `public/oauth/`.
+- [x] Phase 1 — legal pages migrated to `src/content/legal/*.md` with a Zod schema; design snapshots verified.
 - [ ] Merge to `main` / set Vercel Production Branch — requires the production change.
-- [ ] Phase 1 — Astro Content Collections for products and legal pages.
+- [ ] Phase 1 — product marketing copy migrated from `src/data/areas.ts`.
 - [ ] External monitor, status page, DNS/DNSSEC/CAA, SPF/DKIM/DMARC, HSTS `includeSubDomains`/preload.
 - [ ] First weekly ZAP run, first rollback drill, first SLO review.
+
+PR: [#4](https://github.com/Hilbras/Hilbras/pull/4).
 
 ---
 
