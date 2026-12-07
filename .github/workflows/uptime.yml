@@ -27,13 +27,14 @@ jobs:
         run: |
           set -euo pipefail
           body="$(curl -fsS --max-time 15 https://www.hilbras.com/)"
-          grep -q "Build. Connect. Create." <<<"$body"
+          grep -q 'id="intro-heading"' <<<"$body"
+          grep -q 'Build. Connect.' <<<"$body"
 
       - name: OAuth homepage responds
         run: |
           set -euo pipefail
           body="$(curl -fsS --max-time 15 https://www.hilbras.com/google/)"
-          grep -q "Google sign-in" <<<"$body"
+          grep -q 'id="google-heading"' <<<"$body"
 
       - name: Security headers present
         run: |
