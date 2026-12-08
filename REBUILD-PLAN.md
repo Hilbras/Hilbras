@@ -44,7 +44,7 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Cloudflare Email Routing live: MX/SPF/DKIM/DMARC, 5 rules, destination verified; all four published addresses tested and Forwarded.
 - [x] CAA and DNSSEC live: DS published, public resolvers report `AD: true`.
 - [x] Public status page Worker source in `ops/status-worker/`; local test against the live site returns operational.
-- [ ] Deploy `status.hilbras.com` — blocked on Cloudflare re-authentication for Wrangler OAuth.
+- [x] Deployed `status.hilbras.com` on 8 December 2026 (Worker `hilbras-status`, version `e5b1a91c`); HTTP 200 and “All systems operational”, custom-domain certificate active, API token used for the deploy revoked afterwards.
 - [x] HSTS `includeSubDomains` added; `omnistudio.hilbras.com` now answers over HTTPS (Render cold start ~50 s).
 - [ ] HSTS preload — blocked: Vercel's apex 308 sends only `max-age`; not submitted (see `ops/DNS.md`).
 
