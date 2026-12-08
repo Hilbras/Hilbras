@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      force_fail:
+        description: "Force a probe failure to test ntfy paging"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,6 +28,12 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Forced failure for pager test
+        if: ${{ inputs.force_fail }}
+        run: |
+          echo "Forced failure: testing ntfy paging."
+          exit 1
+
       - name: Home responds with expected content
         run: |
           set -euo pipefail
