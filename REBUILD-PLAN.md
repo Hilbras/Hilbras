@@ -43,7 +43,8 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Rollback drill completed 8 Dec 2026: `53eb8a2` → `f50d9b1` → verified `/` and `/google/` → promoted `53eb8a2` back.
 - [x] Cloudflare Email Routing live: MX/SPF/DKIM/DMARC, 5 rules, destination verified; all four published addresses tested and Forwarded.
 - [x] CAA and DNSSEC live: DS published, public resolvers report `AD: true`.
-- [ ] External status page — ntfy paging is live; a provider account for a public status page is still optional.
+- [x] Public status page Worker source in `ops/status-worker/`; local test against the live site returns operational.
+- [ ] Deploy `status.hilbras.com` — blocked on Cloudflare re-authentication for Wrangler OAuth.
 - [x] HSTS `includeSubDomains` added; `omnistudio.hilbras.com` now answers over HTTPS (Render cold start ~50 s).
 - [ ] HSTS preload — blocked: Vercel's apex 308 sends only `max-age`; not submitted (see `ops/DNS.md`).
 

@@ -121,12 +121,17 @@ The repo probe `.github/workflows/uptime.yml` runs every five minutes and pushes
 the `NTFY_TOPIC` secret (subscribe in the ntfy app). It was tested with a forced failure and a normal
 recovery. This is a stopgap pager, not an SLA monitor.
 
+A public status page source is ready in [`ops/status-worker/`](status-worker/): a Cloudflare Worker
+that checks the site on request. Its local test against production returns operational. It is **not
+deployed** because Wrangler's OAuth needs a fresh Cloudflare login; run `wrangler login` and
+`wrangler deploy` from that directory when the session is available.
+
 Still recommended:
 
 - an external monitor for `/` and `/google/`, two regions, 60-second interval;
 - TLS-expiry alert at 14 days (the repo probe checks 14 days);
 - alert routing to email and phone;
-- a public status page (Better Stack, Instatus, or the monitor's built-in page);
+- deploy the status Worker (or use a provider like Better Stack/Instatus);
 - Vercel deployment-failure notifications (Vercel Alerts are Pro-only on this Hobby project).
 
 Do not add client-side analytics; server-side monitors keep the privacy policy accurate.
