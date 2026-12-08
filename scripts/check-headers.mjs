@@ -33,8 +33,8 @@ function requireHeader(name, pattern, hint) {
 
 requireHeader(
   "Strict-Transport-Security",
-  /max-age=(\d+); includeSubDomains/,
-  "HSTS with subdomains",
+  /max-age=(\d+); includeSubDomains; preload/,
+  "HSTS with subdomains and preload",
 );
 const hsts = rootHeaders.get("strict-transport-security") ?? "";
 const maxAge = Number(hsts.match(/max-age=(\d+)/)?.[1] ?? 0);
@@ -81,6 +81,21 @@ if (astroCache !== "public, max-age=31536000, immutable") {
 }
 
 const redirects = config.redirects ?? [];
+const apexRedirect = redirects.find(
+  (entry) =>
+    entry.source === "/(.*)" &&
+    (entry.has ?? []).some(
+      (condition) => condition.type === "host" && condition.value === "hilbras.com",
+    ),
+);
+if (!apexRedirect) {
+  fail("missing apex-to-www host redirect");
+} else {
+  if (apexRedirect.destination !== "https://www.hilbras.com/$1") {
+    fail(`apex redirect destination is ${apexRedirect.destination}`);
+  }
+  if (apexRedirect.permanent !== true) fail("apex redirect is not permanent");
+}
 for (const source of [
   "/products/remembera",
   "/products/remembera/",
