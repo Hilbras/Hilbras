@@ -1,112 +1,133 @@
-# DNS, TLS, email and HSTS audit
+# DNS, TLS, email and HSTS — audit and remediation
 
-**Audited:** 8 December 2026, from DNS-over-HTTPS, certificate transparency and live HTTP responses.
-**Status:** findings below are external to the repository. The repo-side parts are complete; the
-records and accounts need the domain owner.
+**Last verified:** 8 December 2026
+**Status:** email routing, CAA, DNSSEC, HSTS `includeSubDomains`, and the Vercel rollback drill are
+live. HSTS preload is the only DNS/TLS item still blocked; an external status page is optional.
 
 ## Current state
 
-| Item                  | Observed                                                                                          | Verdict                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Nameservers           | `kim.ns.cloudflare.com`, `thaddeus.ns.cloudflare.com`                                             | Cloudflare DNS is authoritative.                                   |
-| Apex / `www`          | Apex and `www` point at Vercel; `www` CNAME is `8ad991a2e74b19ff.vercel-dns-017.com`              | Correct.                                                           |
-| HTTPS                 | `www`, apex, all known subdomains except `omnistudio` respond over HTTPS; HTTP redirects to HTTPS | One exception.                                                     |
-| MX                    | **No MX records**                                                                                 | `support@`, `privacy@`, `legal@`, `security@` cannot receive mail. |
-| TXT                   | **No TXT records**                                                                                | No SPF, no DMARC, no domain-verification records.                  |
-| CAA                   | **No CAA records**                                                                                | Any CA may issue for the domain.                                   |
-| DNSSEC                | **No DS record**                                                                                  | DNSSEC is not enabled.                                             |
-| HSTS preload          | `hstspreload.org` reports `unknown`                                                               | Not submitted.                                                     |
-| Certificate           | Let's Encrypt (`CN=YR1`), valid 27 Oct 2026 → 25 Jan 2027                                         | Renewal is host-managed.                                           |
-| Known subdomains (CT) | `lacrous`, `luminas`, `omnibot`, `omnicloud`, `omnihilbras`, `omnistudio`, `sdk`, `studio`, `www` | See `omnistudio` below.                                            |
+| Item                  | Observed                                                                                          | Verdict                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Nameservers           | `kim.ns.cloudflare.com`, `thaddeus.ns.cloudflare.com`                                             | Cloudflare DNS is authoritative.                           |
+| Apex / `www`          | Apex and `www` point at Vercel; `www` CNAME is `8ad991a2e74b19ff.vercel-dns-017.com`              | Correct.                                                   |
+| HTTPS                 | Apex, `www` and every known subdomain answer over HTTPS; HTTP redirects to HTTPS                  | Correct, including `omnistudio` (Render cold start ~50 s). |
+| MX                    | `route2.mx.cloudflare.net` (5), `route1.mx.cloudflare.net` (27), `route3.mx.cloudflare.net` (49)  | Cloudflare Email Routing.                                  |
+| SPF                   | `v=spf1 include:_spf.mx.cloudflare.net ~all`                                                      | Present.                                                   |
+| DKIM                  | `cf2024-1._domainkey.hilbras.com`                                                                 | Cloudflare Email Routing.                                  |
+| DMARC                 | `v=DMARC1; p=quarantine; rua=mailto:dmarc@hilbras.com; adkim=s; aspf=s`                           | Present.                                                   |
+| CAA                   | `0 issue "letsencrypt.org"`, `0 issue "pki.goog"`, `0 iodef "mailto:security@hilbras.com"` + more | Present; see below.                                        |
+| DNSSEC                | Enabled; DS `2371 13 2 84C70EEFF4E77DFBF1A7217F35B39DB4700A928106CDA06928E035BFFBF90F76`          | Validating (`AD` true from public resolvers).              |
+| HSTS on `www`         | `max-age=63072000; includeSubDomains; preload`                                                    | Live.                                                      |
+| HSTS on apex          | 308 redirect sends only `max-age=63072000`                                                        | Preload blocker, see below.                                |
+| HSTS preload status   | `hstspreload.org` reports `unknown`                                                               | Not submitted.                                             |
+| Certificate           | Let's Encrypt (`CN=YR1`), valid 27 Oct 2026 → 25 Jan 2027                                         | Renewal is host-managed.                                   |
+| Email Routing         | Enabled; 5 rules; 1 destination; catch-all `Drop` disabled                                        | Working.                                                   |
+| Known subdomains (CT) | `lacrous`, `luminas`, `omnibot`, `omnicloud`, `omnihilbras`, `omnistudio`, `sdk`, `studio`, `www` | All HTTPS.                                                 |
 
-## Findings and fixes
+## 1. Email — fixed and tested
 
-### 1. Published email addresses bounce (High)
+Cloudflare Email Routing is enabled for `hilbras.com`. The destination
+`hassan0deghedy@gmail.com` is verified, and these rules are active:
 
-`privacy.astro` / `terms.astro` / `google.astro` and `.well-known/security.txt` publish
-`support@`, `privacy@`, `legal@` and `security@hilbras.com`, but the zone has no MX records, so
-mail cannot be delivered.
+- `support@hilbras.com`
+- `privacy@hilbras.com`
+- `legal@hilbras.com`
+- `security@hilbras.com`
+- `dmarc@hilbras.com`
 
-Fix, in order:
+All five forward to the destination. The catch-all remains `Drop`, so random addresses are not
+forwarded.
 
-1. Choose a mailbox provider. For a small team, **Cloudflare Email Routing** (free) or Google
-   Workspace both work.
-2. Create the four mailboxes (or aliases to one inbox) and verify them.
-3. Add the provider's MX records at Cloudflare DNS.
-4. Add SPF, DKIM and DMARC:
-   - SPF: `v=spf1 include:<provider-spf> ~all` (use `-all` only when no other sender exists).
-   - DKIM: the selector record supplied by the provider.
-   - DMARC: `v=DMARC1; p=quarantine; rua=mailto:dmarc@hilbras.com; adkim=s; aspf=s`.
-5. Send a test message to each published address and confirm delivery.
-6. Until this is done, do not claim the addresses work; either set them up or remove them from the
-   site and `security.txt`.
+End-to-end test on 8 December 2026: Resend delivered a message from `test@hilbras.com` to each of the
+four published addresses, and the Cloudflare Email Routing Activity log showed **Forwarded** for
+`support@`, `privacy@`, `legal@` and `security@`.
 
-### 2. No CAA records (Medium)
+Notes:
 
-The current certificate is issued by Let's Encrypt. Add at minimum:
+- Cloudflare Email Routing is inbound/forwarding only. Outbound mail uses the existing Resend setup
+  (`send.hilbras.com` feedback MX/SPF and `resend._domainkey`).
+- The destination is a personal Gmail inbox. If the project grows, move it to a dedicated shared
+  inbox or a Workspace group.
+- If the destination changes, add it under Email Routing → Destination addresses, verify it, and
+  update the five rules.
+
+## 2. CAA — fixed
+
+Added:
 
 ```dns
 hilbras.com.  IN CAA 0 issue "letsencrypt.org"
+hilbras.com.  IN CAA 0 issue "pki.goog"
 hilbras.com.  IN CAA 0 iodef "mailto:security@hilbras.com"
 ```
 
-If Vercel may use another CA, add that CA as a second `issue` record after confirming with Vercel.
-Do not add `issuewild` until wildcard issuance is understood.
+The zone also contains CAA records for `comodoca.com`, `digicert.com`, `ssl.com` and their
+`issuewild` variants. They appeared during the Cloudflare changes and are not needed for the current
+Let's Encrypt certificate; leave them unless Cloudflare support confirms they are unnecessary —
+removing a CA Vercel depends on could break renewal.
 
-### 3. DNSSEC is off (Medium)
+## 3. DNSSEC — fixed
 
-Enable DNSSEC in Cloudflare DNS, then publish the resulting DS record at the registrar. Confirm with:
+DNSSEC is enabled in Cloudflare. Cloudflare Registrar published the DS automatically:
 
-```bash
-dig +short DS hilbras.com
-dig +dnssec hilbras.com | grep -E 'flags:.* ad'
+```text
+2371 13 2 84C70EEFF4E77DFBF1A7217F35B39DB4700A928106CDA06928E035BFFBF90F76
 ```
 
-DNSSEC does not replace TLS; it protects the DNS answers that point at Vercel.
+Verified from Google DNS, Cloudflare DNS and DNS-over-HTTPS; the DoH response reports `AD: true`.
+DNSSEC protects the DNS answers that point at Vercel; it does not replace TLS.
 
-### 4. HSTS includeSubDomains / preload
+## 4. HSTS — `includeSubDomains` live, preload blocked
 
-`omnistudio.hilbras.com` was a sleeping Render free-tier service. A 90-second request woke it; it now
-returns 200 (cold start is about 50 seconds). Every known subdomain answers over HTTPS.
+The apex was switched from a Vercel domain-level 308 to the production environment, and
+`vercel.json` now has an app-level apex→www redirect with a `host=hilbras.com` condition. The apex
+still redirects correctly, including paths.
 
-`includeSubDomains` is now in the HSTS header in `vercel.json` and verified on `www`. Preload is
-still blocked for two reasons:
+`www.hilbras.com` sends:
 
-1. The apex `https://hilbras.com/` is a **Vercel domain redirect** that sends only
-   `max-age=63072000`, not the project's `includeSubDomains` header. hstspreload.org checks the apex,
-   so submission will fail until the apex header is controlled.
-2. Submission sends a verification email; the published mailboxes currently bounce.
-
-Do not add `; preload` until the apex header works, mail works, and the submission is accepted:
-
-```bash
-curl -sSI https://www.hilbras.com/ | grep -i strict-transport-security
-curl -sSI https://hilbras.com/ | grep -i strict-transport-security
-curl -sS 'https://hstspreload.org/api/v2/status?domain=hilbras.com'
+```text
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 ```
 
-### 5. Uptime monitoring and status page (High)
+The apex `https://hilbras.com/` still sends only `max-age=63072000`, because Vercel does not apply
+the project's custom headers to the generated 308 response. hstspreload.org checks the apex, so a
+submission would fail today.
 
-The repo-side probe is `.github/workflows/uptime.yml`; it runs every five minutes and pushes
-failures to ntfy via the `NTFY_TOPIC` secret (subscribe to the topic in the ntfy app). GitHub
-schedules are best-effort, so this is a stopgap pager. Add:
+Options, in order of preference:
 
-- an external monitor for `https://www.hilbras.com/` and `https://www.hilbras.com/google/`,
-  two regions, 60-second interval;
-- TLS-expiry alert at 14 days;
-- alert routing to email **and** phone;
+1. Keep `preload` off and accept the current state (HTTPS is still enforced by redirect and
+   `max-age`). No user action needed.
+2. Ask Vercel support whether custom headers can be attached to an apex redirect response.
+3. Serve the site on the apex with a 200 and rely on the canonical tag, then submit at
+   hstspreload.org. This gives up the redirect and creates duplicate content; only do it if preload
+   is required.
+4. Move DNS to Cloudflare-proxied apex with a Redirect Rule that injects HSTS. This changes TLS
+   termination and is a larger architecture change.
+
+Do not claim the domain is preloaded until `hstspreload.org` reports `preloaded`.
+
+## 5. Uptime monitoring and status page
+
+The repo probe `.github/workflows/uptime.yml` runs every five minutes and pushes failures to ntfy via
+the `NTFY_TOPIC` secret (subscribe in the ntfy app). It was tested with a forced failure and a normal
+recovery. This is a stopgap pager, not an SLA monitor.
+
+Still recommended:
+
+- an external monitor for `/` and `/google/`, two regions, 60-second interval;
+- TLS-expiry alert at 14 days (the repo probe checks 14 days);
+- alert routing to email and phone;
 - a public status page (Better Stack, Instatus, or the monitor's built-in page);
-- Vercel deployment-failure notifications.
+- Vercel deployment-failure notifications (Vercel Alerts are Pro-only on this Hobby project).
 
 Do not add client-side analytics; server-side monitors keep the privacy policy accurate.
 
-### 6. Vercel production and rollback (done)
+## 6. Vercel production and rollback — done
 
-Observed: main-only changes (OAuth assets, CSP hash) appeared on `www.hilbras.com` after merging to
-`main`; the Vercel project overview shows source `main` and "To update your Production Deployment,
-push to the main branch." Production Branch is `main`.
+Production deploys from `main`; the Vercel overview shows source `main` and "To update your
+Production Deployment, push to the main branch."
 
-Rollback drill completed on 8 December 2026 via the owner's Vercel session:
+Rollback drill on 8 December 2026:
 
 1. Current production `53eb8a2` (`hilbras-253jjqyil-lacrous.vercel.app`).
 2. Instant Rollback to previous production `f50d9b1` (`hilbras-83uomevug-lacrous.vercel.app`),
@@ -114,19 +135,19 @@ Rollback drill completed on 8 December 2026 via the owner's Vercel session:
 3. Verified `/`, `/google/`, `/oauth/hilbras-oauth-512.png` and the security headers.
 4. Promoted `53eb8a2` back; the overview shows it as the production deployment again.
 
-The project is on Vercel Hobby, so Instant Rollback can only target the immediately previous
-production deployment; retention showed at least 10 deployments.
+The project is on Vercel Hobby, so Instant Rollback targets the immediately previous production
+deployment; retention showed at least 10 deployments.
 
 ## Verification commands
 
 ```bash
-dig +short NS hilbras.com
 dig +short MX hilbras.com
 dig +short TXT hilbras.com
 dig +short TXT _dmarc.hilbras.com
 dig +short CAA hilbras.com
 dig +short DS hilbras.com
+dig +dnssec www.hilbras.com @8.8.8.8 | grep -E 'flags:|RRSIG'
 curl -sSI https://www.hilbras.com/ | grep -iE 'strict-transport-security|content-security-policy'
-curl -sSI https://omnistudio.hilbras.com/
-curl -sS https://hstspreload.org/api/v2/status?domain=hilbras.com
+curl -sSI https://hilbras.com/ | grep -iE '^HTTP|^location|strict-transport-security'
+curl -sS 'https://hstspreload.org/api/v2/status?domain=hilbras.com'
 ```

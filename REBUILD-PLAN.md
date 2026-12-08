@@ -41,12 +41,13 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Uptime workflow fixed, runs every five minutes, and pushes failures to ntfy (`NTFY_TOPIC` secret).
 - [x] First ZAP baseline run and post-COEP re-run: 0 High, 1 Medium accepted, 0 Low.
 - [x] Rollback drill completed 8 Dec 2026: `53eb8a2` → `f50d9b1` → verified `/` and `/google/` → promoted `53eb8a2` back.
-- [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
-- [ ] External uptime monitor/status page with SLA paging — ntfy stopgap implemented; an external provider account is still needed.
+- [x] Cloudflare Email Routing live: MX/SPF/DKIM/DMARC, 5 rules, destination verified; all four published addresses tested and Forwarded.
+- [x] CAA and DNSSEC live: DS published, public resolvers report `AD: true`.
+- [ ] External status page — ntfy paging is live; a provider account for a public status page is still optional.
 - [x] HSTS `includeSubDomains` added; `omnistudio.hilbras.com` now answers over HTTPS (Render cold start ~50 s).
-- [ ] HSTS preload — blocked: the apex redirect sends only `max-age`, and submission needs working mail.
+- [ ] HSTS preload — blocked: Vercel's apex 308 sends only `max-age`; not submitted (see `ops/DNS.md`).
 
-PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12), [#13](https://github.com/Hilbras/Hilbras/pull/13), [#14](https://github.com/Hilbras/Hilbras/pull/14), [#15](https://github.com/Hilbras/Hilbras/pull/15).
+PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12), [#13](https://github.com/Hilbras/Hilbras/pull/13), [#14](https://github.com/Hilbras/Hilbras/pull/14), [#15](https://github.com/Hilbras/Hilbras/pull/15), [#16](https://github.com/Hilbras/Hilbras/pull/16), [#17](https://github.com/Hilbras/Hilbras/pull/17).
 
 ---
 

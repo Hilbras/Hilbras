@@ -174,9 +174,11 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 
 ## Security
 
-- TLS 1.3; HSTS `max-age=63072000; includeSubDomains` owned in `vercel.json`. The apex domain is a
-  Vercel redirect that currently sends only `max-age`; preload submission also needs the apex
-  header, working mail, and a submission at hstspreload.org.
+- TLS 1.3; HSTS `max-age=63072000; includeSubDomains; preload` on `www`. The apex 308 still sends
+  only `max-age`, so the domain is not submitted to hstspreload.org; details in [`ops/DNS.md`](ops/DNS.md).
+- DNSSEC is enabled and validating; CAA allows Let's Encrypt and Google Trust Services. Cloudflare
+  Email Routing forwards `support@`, `privacy@`, `legal@`, `security@` and `dmarc@` to a verified
+  destination, with SPF, DKIM and DMARC in place.
 - Strict CSP: `script-src 'self' 'sha256-…'`, `style-src 'self'`, `object-src 'none'`,
   `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts
   or styles. The single hash allows only the inline Speculation Rules; `pnpm seo` recomputes it.
