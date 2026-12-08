@@ -217,7 +217,8 @@ launch and quarterly afterwards.
 ### Monitoring and SLO
 
 - External uptime monitor for `/` and `/google/`, two regions, 60-second interval, alerting to
-  email **and** phone. `.github/workflows/uptime.yml` is the repo-side audit trail, not a pager.
+  email **and** phone. `.github/workflows/uptime.yml` runs every five minutes and pushes failures to
+  ntfy via the `NTFY_TOPIC` secret; that is a stopgap pager, not an SLA monitor.
 - Vercel deployment notifications for failed builds and failed promotions.
 - TLS expiry alert at 14 days; certificate renewal is host-managed.
 - SLO: 99.9% availability for `/` and `/google/` over 30 days (about 43 minutes of error budget).

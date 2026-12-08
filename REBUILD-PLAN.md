@@ -38,11 +38,11 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Phase 1 — product metadata intentionally stays in `src/data/areas.ts`: it is structured, cross-referenced and already Zod-validated, not long-form prose.
 - [x] Merge to `main` and production deploy verified: `/`, `/google/`, `/oauth/*.png` 200, CSP hash live, 404 and redirects correct.
 - [x] Vercel Production Branch confirmed by behaviour: main-only changes appeared on `www.hilbras.com` after merge.
-- [x] Uptime workflow fixed and dispatched successfully on `main`.
+- [x] Uptime workflow fixed, runs every five minutes, and pushes failures to ntfy (`NTFY_TOPIC` secret).
 - [x] First ZAP baseline run and post-COEP re-run: 0 High, 1 Medium accepted, 0 Low.
 - [ ] Rollback drill — blocked: no Vercel token or dashboard session in this environment; runbook is in `README.md`.
 - [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC, HSTS preload — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
-- [ ] External uptime monitor/status page with phone paging — blocked on provider account; repo probe is `.github/workflows/uptime.yml`.
+- [ ] External uptime monitor/status page with SLA paging — ntfy stopgap implemented; an external provider account is still needed.
 - [ ] HSTS `includeSubDomains`/preload — blocked: `omnistudio.hilbras.com` does not answer over HTTPS.
 
 PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12).
