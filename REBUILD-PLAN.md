@@ -40,12 +40,13 @@ Estimated effort: **10–15 working days** for one senior frontend/infra enginee
 - [x] Vercel Production Branch confirmed by behaviour: main-only changes appeared on `www.hilbras.com` after merge.
 - [x] Uptime workflow fixed, runs every five minutes, and pushes failures to ntfy (`NTFY_TOPIC` secret).
 - [x] First ZAP baseline run and post-COEP re-run: 0 High, 1 Medium accepted, 0 Low.
-- [ ] Rollback drill — blocked: no Vercel token or dashboard session in this environment; runbook is in `README.md`.
-- [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC, HSTS preload — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
+- [x] Rollback drill completed 8 Dec 2026: `53eb8a2` → `f50d9b1` → verified `/` and `/google/` → promoted `53eb8a2` back.
+- [ ] External mailboxes, SPF/DKIM/DMARC, CAA, DNSSEC — blocked on provider/DNS access; exact records in [`ops/DNS.md`](ops/DNS.md).
 - [ ] External uptime monitor/status page with SLA paging — ntfy stopgap implemented; an external provider account is still needed.
-- [ ] HSTS `includeSubDomains`/preload — blocked: `omnistudio.hilbras.com` does not answer over HTTPS.
+- [x] HSTS `includeSubDomains` added; `omnistudio.hilbras.com` now answers over HTTPS (Render cold start ~50 s).
+- [ ] HSTS preload — blocked: the apex redirect sends only `max-age`, and submission needs working mail.
 
-PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12).
+PRs: [#4](https://github.com/Hilbras/Hilbras/pull/4), [#11](https://github.com/Hilbras/Hilbras/pull/11), [#12](https://github.com/Hilbras/Hilbras/pull/12), [#13](https://github.com/Hilbras/Hilbras/pull/13), [#14](https://github.com/Hilbras/Hilbras/pull/14), [#15](https://github.com/Hilbras/Hilbras/pull/15).
 
 ---
 
