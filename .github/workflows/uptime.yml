@@ -2,12 +2,12 @@ name: uptime
 
 # Server-side availability probe. This is intentionally not client analytics:
 # the privacy policy promises no cookies and no third-party scripts.
-# Pair this with an external monitor that can page a human; GitHub schedules
-# are best-effort and notifications are email-based.
+# Failure pushes go to ntfy via the NTFY_TOPIC secret; GitHub schedules are
+# best-effort, so pair this with an external monitor for stricter paging.
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -51,3 +51,14 @@ jobs:
           expiry="$(date -d "$end" +%s)"
           now="$(date +%s)"
           test $(( (expiry - now) / 86400 )) -gt 14
+
+      - name: Push failure to ntfy
+        if: failure()
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 10 \
+            -H "Title: Hilbras site is failing its uptime probe" \
+            -H "Priority: urgent" \
+            -H "Tags: rotating_light" \
+            -d "Probe failed at $(date -u +%FT%TZ). Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            "https://ntfy.sh/${{ secrets.NTFY_TOPIC }}"

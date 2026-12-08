@@ -85,8 +85,9 @@ Then, only after every known subdomain answers over HTTPS:
 
 ### 5. Uptime monitoring and status page (High)
 
-The repo-side probe is `.github/workflows/uptime.yml`. GitHub schedules are best-effort and email
-notifications are not a pager. Add:
+The repo-side probe is `.github/workflows/uptime.yml`; it runs every five minutes and pushes
+failures to ntfy via the `NTFY_TOPIC` secret (subscribe to the topic in the ntfy app). GitHub
+schedules are best-effort, so this is a stopgap pager. Add:
 
 - an external monitor for `https://www.hilbras.com/` and `https://www.hilbras.com/google/`,
   two regions, 60-second interval;
