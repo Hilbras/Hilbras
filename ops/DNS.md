@@ -16,7 +16,7 @@ live. HSTS preload is the only DNS/TLS item still blocked; an external status pa
 | DKIM                  | `cf2024-1._domainkey.hilbras.com`                                                                 | Cloudflare Email Routing.                                  |
 | DMARC                 | `v=DMARC1; p=quarantine; rua=mailto:dmarc@hilbras.com; adkim=s; aspf=s`                           | Present.                                                   |
 | CAA                   | `0 issue "letsencrypt.org"`, `0 issue "pki.goog"`, `0 iodef "mailto:security@hilbras.com"` + more | Present; see below.                                        |
-| DNSSEC                | Enabled; DS `2371 13 2 84C70EEFF4E77DFBF1A7217F35B39DB4700A928106CDA06928E035BFFBF90F76`          | Validating (`AD` true from public resolvers).              |
+| DNSSEC                | Enabled; DS `2371 13 2 84C70EEFF4E77DFBF1A7217F35B39DB4700A928106CDA06928E035BFFBF90F76`          | Zone records validate (`AD` true); see CNAME note below.   |
 | HSTS on `www`         | `max-age=63072000; includeSubDomains; preload`                                                    | Live.                                                      |
 | HSTS on apex          | 308 redirect sends only `max-age=63072000`                                                        | Preload blocker, see below.                                |
 | HSTS preload status   | `hstspreload.org` reports `unknown`                                                               | Not submitted.                                             |
@@ -74,7 +74,16 @@ DNSSEC is enabled in Cloudflare. Cloudflare Registrar published the DS automatic
 2371 13 2 84C70EEFF4E77DFBF1A7217F35B39DB4700A928106CDA06928E035BFFBF90F76
 ```
 
-Verified from Google DNS, Cloudflare DNS and DNS-over-HTTPS; the DoH response reports `AD: true`.
+Verified from Google DNS, Cloudflare DNS and DNS-over-HTTPS; the DoH response reports `AD: true`
+for the DS. MX, TXT and `_dmarc` records fully validate (`delv @1.1.1.1 hilbras.com MX` prints
+"fully validated").
+
+`www` and the apex are CNAMEs to `vercel-dns-017.com`, which is not DNSSEC-signed. Address lookups
+therefore return `AD: false` (the CNAME itself is signed, the target is not), and strict `delv`
+reports an "insecurity proof failed" for those names. Public validating resolvers (Cloudflare,
+Google, Quad9, AdGuard, ControlD) return the records normally. This is a limitation of the Vercel
+target, not a broken zone; the zone's own records are signed.
+
 DNSSEC protects the DNS answers that point at Vercel; it does not replace TLS.
 
 ## 4. HSTS — `includeSubDomains` live, preload blocked
@@ -146,7 +155,8 @@ dig +short TXT hilbras.com
 dig +short TXT _dmarc.hilbras.com
 dig +short CAA hilbras.com
 dig +short DS hilbras.com
-dig +dnssec www.hilbras.com @8.8.8.8 | grep -E 'flags:|RRSIG'
+delv @1.1.1.1 hilbras.com MX        # prints "fully validated"
+dig +dnssec hilbras.com MX @8.8.8.8 | grep -E 'flags:|RRSIG'
 curl -sSI https://www.hilbras.com/ | grep -iE 'strict-transport-security|content-security-policy'
 curl -sSI https://hilbras.com/ | grep -iE '^HTTP|^location|strict-transport-security'
 curl -sS 'https://hstspreload.org/api/v2/status?domain=hilbras.com'
