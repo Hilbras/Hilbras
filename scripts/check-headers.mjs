@@ -31,7 +31,11 @@ function requireHeader(name, pattern, hint) {
   return value;
 }
 
-requireHeader("Strict-Transport-Security", /max-age=(\d+)/, "HSTS");
+requireHeader(
+  "Strict-Transport-Security",
+  /max-age=(\d+); includeSubDomains/,
+  "HSTS with subdomains",
+);
 const hsts = rootHeaders.get("strict-transport-security") ?? "";
 const maxAge = Number(hsts.match(/max-age=(\d+)/)?.[1] ?? 0);
 if (maxAge < 31_536_000) fail(`HSTS max-age is ${maxAge}, expected at least 31536000`);

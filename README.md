@@ -174,8 +174,9 @@ add a new token, register it in `src/styles/globals.css` or it will not exist in
 
 ## Security
 
-- TLS 1.3, HSTS `max-age=63072000` owned in `vercel.json`. Add `includeSubDomains; preload` only
-  after every subdomain is HTTPS and the domain has been submitted at hstspreload.org.
+- TLS 1.3; HSTS `max-age=63072000; includeSubDomains` owned in `vercel.json`. The apex domain is a
+  Vercel redirect that currently sends only `max-age`; preload submission also needs the apex
+  header, working mail, and a submission at hstspreload.org.
 - Strict CSP: `script-src 'self' 'sha256-…'`, `style-src 'self'`, `object-src 'none'`,
   `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'` — no inline executable scripts
   or styles. The single hash allows only the inline Speculation Rules; `pnpm seo` recomputes it.
@@ -212,7 +213,8 @@ two hosts against `www.hilbras.com`; it creates header, cache and rollback drift
 4. Record the deployment URL and time in the incident notes.
 
 There are no database migrations, so a static rollback is immediate. Test this path once before
-launch and quarterly afterwards.
+launch and quarterly afterwards. Drill performed on 8 December 2026: production `53eb8a2` was rolled
+back to `f50d9b1`, `/` and `/google/` were verified, and `53eb8a2` was promoted back.
 
 ### Monitoring and SLO
 

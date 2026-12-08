@@ -64,24 +64,26 @@ dig +dnssec hilbras.com | grep -E 'flags:.* ad'
 
 DNSSEC does not replace TLS; it protects the DNS answers that point at Vercel.
 
-### 4. `omnistudio.hilbras.com` does not answer over HTTPS (High for HSTS)
+### 4. HSTS includeSubDomains / preload
 
-`https://omnistudio.hilbras.com/` returns no TLS response, while HTTP redirects to HTTPS. Because of
-this, **do not** add `includeSubDomains` or `preload` to HSTS yet: an HSTS-remembering browser would
-be unable to reach that host, and the preload list would reject the domain.
+`omnistudio.hilbras.com` was a sleeping Render free-tier service. A 90-second request woke it; it now
+returns 200 (cold start is about 50 seconds). Every known subdomain answers over HTTPS.
 
-Fix the host first:
+`includeSubDomains` is now in the HSTS header in `vercel.json` and verified on `www`. Preload is
+still blocked for two reasons:
+
+1. The apex `https://hilbras.com/` is a **Vercel domain redirect** that sends only
+   `max-age=63072000`, not the project's `includeSubDomains` header. hstspreload.org checks the apex,
+   so submission will fail until the apex header is controlled.
+2. Submission sends a verification email; the published mailboxes currently bounce.
+
+Do not add `; preload` until the apex header works, mail works, and the submission is accepted:
 
 ```bash
-curl -sSI https://omnistudio.hilbras.com/
+curl -sSI https://www.hilbras.com/ | grep -i strict-transport-security
+curl -sSI https://hilbras.com/ | grep -i strict-transport-security
+curl -sS 'https://hstspreload.org/api/v2/status?domain=hilbras.com'
 ```
-
-Then, only after every known subdomain answers over HTTPS:
-
-1. Add `includeSubDomains` to the HSTS header in `vercel.json`.
-2. Deploy and verify with `curl -sSI https://www.hilbras.com/`.
-3. Submit `hilbras.com` at https://hstspreload.org/ and wait for the status to become `preloaded`.
-4. Add `; preload` to the header once the submission is accepted.
 
 ### 5. Uptime monitoring and status page (High)
 
@@ -98,20 +100,22 @@ schedules are best-effort, so this is a stopgap pager. Add:
 
 Do not add client-side analytics; server-side monitors keep the privacy policy accurate.
 
-### 6. Vercel production and rollback (verify in the dashboard)
+### 6. Vercel production and rollback (done)
 
 Observed: main-only changes (OAuth assets, CSP hash) appeared on `www.hilbras.com` after merging to
-`main`, so production deploys from `main`.
+`main`; the Vercel project overview shows source `main` and "To update your Production Deployment,
+push to the main branch." Production Branch is `main`.
 
-Still to do in Vercel:
+Rollback drill completed on 8 December 2026 via the owner's Vercel session:
 
-1. Settings → Git → confirm **Production Branch = `main`**.
-2. Deployments → confirm the last 10 production deployments are retained.
-3. Run one rollback drill: promote the previous deployment, verify `/` and `/google/`, then promote
-   the current deployment back.
-4. Record the deployment IDs and timestamps in the incident log.
+1. Current production `53eb8a2` (`hilbras-253jjqyil-lacrous.vercel.app`).
+2. Instant Rollback to previous production `f50d9b1` (`hilbras-83uomevug-lacrous.vercel.app`),
+   reason recorded as "Scheduled rollback drill (verification only)".
+3. Verified `/`, `/google/`, `/oauth/hilbras-oauth-512.png` and the security headers.
+4. Promoted `53eb8a2` back; the overview shows it as the production deployment again.
 
-No Vercel token is available in this environment, so the drill is owner-only.
+The project is on Vercel Hobby, so Instant Rollback can only target the immediately previous
+production deployment; retention showed at least 10 deployments.
 
 ## Verification commands
 
