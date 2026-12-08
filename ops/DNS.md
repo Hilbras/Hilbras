@@ -1,8 +1,8 @@
 # DNS, TLS, email and HSTS — audit and remediation
 
 **Last verified:** 8 December 2026
-**Status:** email routing, CAA, DNSSEC, HSTS `includeSubDomains`, and the Vercel rollback drill are
-live. HSTS preload is the only DNS/TLS item still blocked; an external status page is optional.
+**Status:** email routing, CAA, DNSSEC, HSTS `includeSubDomains`, the public status page and the
+Vercel rollback drill are live. HSTS preload is the only DNS/TLS item still blocked.
 
 ## Current state
 
@@ -121,17 +121,22 @@ The repo probe `.github/workflows/uptime.yml` runs every five minutes and pushes
 the `NTFY_TOPIC` secret (subscribe in the ntfy app). It was tested with a forced failure and a normal
 recovery. This is a stopgap pager, not an SLA monitor.
 
-A public status page source is ready in [`ops/status-worker/`](status-worker/): a Cloudflare Worker
-that checks the site on request. Its local test against production returns operational. It is **not
-deployed** because Wrangler's OAuth needs a fresh Cloudflare login; run `wrangler login` and
-`wrangler deploy` from that directory when the session is available.
+A public status page is live at **https://status.hilbras.com/**, deployed as the Cloudflare Worker
+`hilbras-status` (version `e5b1a91c`, 8 December 2026) from [`ops/status-worker/`](status-worker/).
+It checks `www.hilbras.com/`, `/google/` and the OAuth PNG on request. `wrangler.toml` sets
+`workers_dev = false` and uses only the `status.hilbras.com` custom domain, which wrangler created
+with its certificate. Verification: HTTP 200, page contains “All systems operational”, headers
+include CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `X-Robots-Tag: noindex`.
+
+The deploy used a short-lived, zone-scoped Cloudflare API token (Workers Scripts/Routes, 7-day
+expiry) because Wrangler's interactive OAuth device flow repeatedly expired before approval. The
+token was revoked immediately after the deploy; no Cloudflare token is stored locally.
 
 Still recommended:
 
 - an external monitor for `/` and `/google/`, two regions, 60-second interval;
 - TLS-expiry alert at 14 days (the repo probe checks 14 days);
 - alert routing to email and phone;
-- deploy the status Worker (or use a provider like Better Stack/Instatus);
 - Vercel deployment-failure notifications (Vercel Alerts are Pro-only on this Hobby project).
 
 Do not add client-side analytics; server-side monitors keep the privacy policy accurate.

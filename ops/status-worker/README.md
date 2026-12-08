@@ -11,6 +11,8 @@ Public, read-only status page at **https://status.hilbras.com/**.
 
 ## Deploy
 
+Live as Worker `hilbras-status`, version `e5b1a91c`, deployed 8 December 2026.
+
 From the repository root:
 
 ```bash
@@ -19,9 +21,22 @@ cd ops/status-worker
 pnpm dlx wrangler@4.171.1 deploy
 ```
 
-The `routes` entry in `wrangler.toml` creates the `status.hilbras.com` custom domain and certificate
-in the same Cloudflare account as `hilbras.com`. If the account token lacks DNS/route permission,
-add a proxied CNAME `status` → `hilbras-status.<account>.workers.dev` manually and re-run the deploy.
+`wrangler.toml` sets `workers_dev = false`, so the Worker deploys only to the `status.hilbras.com`
+custom domain; no workers.dev subdomain is required. Wrangler creates the DNS record and certificate
+for that hostname in the `hilbras.com` zone. If the account lacks Workers Routes permission, add a
+proxied CNAME `status` → `hilbras-status.<account>.workers.dev` manually first.
+
+If the interactive OAuth login keeps expiring, create a short-lived API token in the Cloudflare
+dashboard (Account → Workers Scripts: Edit; Zone → Workers Routes: Edit on `hilbras.com`; 7-day
+expiry) and deploy with:
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=1fe5b0cbfcabdee2ac9a6dc347514ffb \
+CLOUDFLARE_API_TOKEN=... pnpm dlx wrangler@4.171.1 deploy
+```
+
+Revoke that token in the dashboard immediately afterwards. Do not commit tokens or put them in
+`ops.env`.
 
 Local check:
 
