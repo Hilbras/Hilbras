@@ -24,9 +24,9 @@
     "seo": "node scripts/check-html.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.14",
+    "astro": "7.5.4",
     "tailwindcss": "4.3.5",
     "zod": "4.6.7"
   },
@@ -34,20 +34,20 @@
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
-    "@types/node": "^26.0.0",
-    "eslint": "10.16.0",
+    "@lhci/cli": "0.18.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
-    "globals": "17.15.0",
-    "lighthouse": "13.7.0",
-    "prettier": "3.10.2",
+    "globals": "17.15.1",
+    "lighthouse": "13.9.1",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.6",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
   }
 }
